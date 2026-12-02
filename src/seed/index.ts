@@ -236,7 +236,8 @@ async function seed(payload: Payload) {
 
   logger.info("Settings and pages…");
   const heroImage = await createImage(payload, "Women and children in a community gathering", {
-    label: "Hero photo",
+    // No label: the hero heading sits on top of this image.
+    label: "",
     width: 1920,
     height: 1080,
     variant: 0,
@@ -255,6 +256,7 @@ async function seed(payload: Payload) {
       wordmarkLine1: site.wordmark.line1,
       wordmarkLine2: site.wordmark.line2,
       tagline: site.tagline,
+      country: site.country,
       foundedYear: site.foundedYear,
       footerDescription: site.footerDescription,
       heroImage,

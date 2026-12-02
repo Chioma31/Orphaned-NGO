@@ -47,8 +47,10 @@ export interface PlaceholderOptions {
 
 function photoSvg({ width, height, label, variant = 0 }: PlaceholderOptions): string {
   const [from, to] = PALETTES[variant % PALETTES.length];
-  const fontSize = Math.round(Math.min(width, height) / 11);
-  const lines = wrap(label.toUpperCase(), Math.max(10, Math.round(width / (fontSize * 0.72))));
+  // Keep the label inside a centred square "safe area" so it survives square and wide crops.
+  const safe = Math.min(width, height) * 0.7;
+  const fontSize = Math.round(Math.min(width, height) / 14);
+  const lines = label ? wrap(label.toUpperCase(), Math.max(8, Math.floor(safe / (fontSize * 0.75)))) : [];
   const startY = height / 2 - ((lines.length - 1) * fontSize * 1.2) / 2;
   const tagSize = Math.round(fontSize * 0.34);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">

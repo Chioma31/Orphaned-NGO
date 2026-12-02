@@ -324,7 +324,7 @@ export const projects: SeedProject[] = [
 
 export function projectBody(project: SeedProject): string[] {
   return [
-    `${project.summary} ${AREA_CONTEXT[project.area]}`,
+    AREA_CONTEXT[project.area],
     `Activities are delivered with local partners in ${project.location} and are monitored every quarter against agreed targets. Lessons from this project feed into our wider programmes across Nigeria.`,
   ];
 }

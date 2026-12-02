@@ -101,3 +101,41 @@ The spec says everything must be editable, but §6 had nowhere to keep the About
 ### Migrations
 
 Development uses Payload's automatic schema push. Phase 6 generates the initial migration (`payload migrate:create`) for production deploys.
+
+## Phase 3
+
+### Data access
+
+All public-page queries live in `src/lib/data.ts` as `"use cache"` functions tagged with the collection/global slugs they read (see Phase 2 "Cache invalidation by tag"). Pages that read `?page=`, `?category=`, `?status=` or `?subject=` do it inside a `<Suspense>` boundary, which Cache Components requires. The rest of the page is still prerendered. Project and blog detail pages use `generateStaticParams` and have `loading.tsx` skeletons.
+
+### Two 404 pages
+
+`src/app/(site)/not-found.tsx` handles `notFound()` (unknown project or post slug). `src/app/global-not-found.tsx` handles URLs that match no route at all; that needs `experimental.globalNotFound` because the app has two root layouts (site + admin). Both use the same header and footer through `SiteDocument`.
+
+### Email until Phase 4
+
+There is no email provider yet. The contact form saves the message (admin → Inbox) and calls `payload.sendEmail`, which only logs the subject for now. The newsletter double opt-in works end to end; in development the confirmation link is also printed to the server console so it can be tested. Phase 4 adds Resend/SMTP.
+
+### Rate limiting is in memory
+
+`src/lib/ratelimit.ts` is a per-process limiter (contact and newsletter: 5 per minute per IP). That is fine for one server. On Vercel each instance has its own memory, so Phase 4 swaps in Upstash behind the same function, as spec §5.2 suggests.
+
+### Project filters
+
+The optional filters (status, thematic area, location) are a plain GET form, so they work without JavaScript and keep the URL shareable.
+
+### Lightbox images
+
+Grid thumbnails use `next/image`. The lightbox shows the original upload directly, because the lightbox library renders its own `<img>`.
+
+### Share buttons
+
+Facebook, X and Instagram use the spec colours. WhatsApp uses a darker green (#1D7A44) instead of #25D366, because white text on #25D366 fails contrast.
+
+### Country setting
+
+Added `country` to Settings (used in "communities across Nigeria") so it is editable instead of hard-coded.
+
+### Donate buttons
+
+Until Phase 4, every DONATE button links to `/donate`, which does not exist yet and returns 404. Project pages link to `/donate?cause=<slug>` so the cause is pre-selected once the form exists.

@@ -38,3 +38,10 @@ Every value below is **demo content**. Edit it in the admin panel at `/admin`; o
 | Impact stats             | 12,500+ women, 3,200+ children, 7 states, 10+ years                                             |
 | About page / legal pages | Demo About text; **placeholder** privacy policy and terms, which must be reviewed before launch |
 | Images                   | 60 generated placeholder images marked "PLACEHOLDER IMAGE"                                      |
+
+## Before launch (from Phase 3)
+
+- **Real photos.** Every image is a generated placeholder. Upload real photos in the admin; the hero photo and About photo are in **Site settings → Home hero** and **About page → Home page preview**.
+- **Logo.** Upload a square logo mark in **Site settings → Organisation**; until then a heart icon is shown.
+- **Documentaries.** The two videos have fake IDs, so they show a play button on a plain background. Paste real YouTube links in **Home page → Documentaries**.
+- **Legal pages.** The privacy policy and terms are placeholders that need review by a qualified adviser.

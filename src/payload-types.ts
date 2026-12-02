@@ -1247,6 +1247,10 @@ export interface Setting {
    */
   wordmarkLine2: string;
   tagline: string;
+  /**
+   * Where you work, as used in sentences like "communities across Nigeria".
+   */
+  country: string;
   foundedYear: number;
   logo?: (number | null) | Media;
   footerDescription: string;
@@ -1375,6 +1379,7 @@ export interface SettingsSelect<T extends boolean = true> {
   wordmarkLine1?: T;
   wordmarkLine2?: T;
   tagline?: T;
+  country?: T;
   foundedYear?: T;
   logo?: T;
   footerDescription?: T;

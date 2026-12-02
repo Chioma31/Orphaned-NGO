@@ -46,6 +46,13 @@ export const Settings: GlobalConfig = {
               ],
             },
             { name: "tagline", type: "text", required: true },
+            {
+              name: "country",
+              type: "text",
+              required: true,
+              defaultValue: "Nigeria",
+              admin: { description: 'Where you work, as used in sentences like "communities across Nigeria".' },
+            },
             { name: "foundedYear", label: "Founded year", type: "number", required: true, min: 1900, max: 2100 },
             imageField("logo", { label: "Logo mark (square)" }),
             { name: "footerDescription", label: "Footer description", type: "textarea", required: true },

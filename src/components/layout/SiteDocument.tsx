@@ -1,0 +1,40 @@
+import { Inter, Merriweather } from "next/font/google";
+import type { ReactNode } from "react";
+import { en } from "@/content/en";
+import { Footer } from "./Footer";
+import { Header } from "./Header";
+
+const merriweather = Merriweather({
+  subsets: ["latin"],
+  weight: ["300", "400", "700", "900"],
+  variable: "--font-merriweather",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+/** <html> shell for the public site: fonts, skip link, header and footer. */
+export function SiteDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={`${merriweather.variable} ${inter.variable}`}>
+      <body className="flex min-h-screen flex-col">
+        <a
+          href="#main"
+          className="sr-only z-50 rounded-full bg-navy px-5 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+        >
+          {en.skipToContent}
+        </a>
+        <Header />
+        <main id="main" className="flex-1">
+          {children}
+        </main>
+        <Footer />
+      </body>
+    </html>
+  );
+}

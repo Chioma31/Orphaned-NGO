@@ -23,6 +23,29 @@
   --tracking-nav: 0.12em;
   --tracking-button: 0.1em;
   --tracking-legal: 0.4em;
+
+  --animate-fade-in: fade-in 400ms ease-out;
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 /* Font variables come from next/font in the root layout. */
