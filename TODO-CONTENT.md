@@ -1,6 +1,6 @@
 # Content still to supply
 
-Every value below is **demo content**. Edit `src/content/site.ts` until Phase 2; after that, edit it in the admin panel under Settings.
+Every value below is **demo content**. Edit it in the admin panel at `/admin`; organisation details are under **Admin → Site settings**. `pnpm seed` loads all of it and `pnpm seed:reset` replaces it.
 
 | Item               | Demo value                                                                   | Notes                                                          |
 | ------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -18,3 +18,23 @@ Every value below is **demo content**. Edit `src/content/site.ts` until Phase 2;
 | Office hours       | Mon–Fri 9:00–17:00, Sat 10:00–14:00, Sun closed                              | From the spec                                                  |
 | Logo               | Placeholder heart-handshake icon in a teal tile                              | `src/components/layout/Logo.tsx`, `src/app/icon.svg` (favicon) |
 | Hero photo         | None yet (navy gradient)                                                     | Added in Phase 3                                               |
+
+## Seeded demo content (Phase 2)
+
+`pnpm seed` creates all of this, and all of it is fictional. Replace or delete it in the admin before launch.
+
+| Collection               | Demo content                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| Projects                 | 19 projects across 7 states (8 ongoing, 11 completed)                                           |
+| Blog                     | 3 posts in 2 categories                                                                         |
+| Advocacy items           | 9 campaign topics with placeholder posters                                                      |
+| Pillars                  | 3 value cards + 3 bento cards                                                                   |
+| Core values              | 5 values                                                                                        |
+| Success stories          | 3 stories (Grace, Amina, Ngozi)                                                                 |
+| Documentaries            | 2 entries with **fake YouTube IDs** (`DEMO0000001`, `DEMO0000002`): replace with real videos    |
+| Gallery images           | 12 captioned placeholder images                                                                 |
+| Partners                 | 15 fictional partner names with generated logos                                                 |
+| Locations                | 7 offices with demo addresses and phone numbers                                                 |
+| Impact stats             | 12,500+ women, 3,200+ children, 7 states, 10+ years                                             |
+| About page / legal pages | Demo About text; **placeholder** privacy policy and terms, which must be reviewed before launch |
+| Images                   | 60 generated placeholder images marked "PLACEHOLDER IMAGE"                                      |

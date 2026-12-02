@@ -51,3 +51,53 @@ White on `primary` (#59BFCB) is only about 2.2:1, which fails WCAG AA. You chose
 - `primary-dark` (#3A7E86, 4.7:1 with white) is used for button fills, small teal text on light backgrounds (eyebrows, the active nav link, the wordmark's second line), icons in icon tiles, and the logo tile.
 - `primary` stays for decoration (accent bars, underlines, borders, tinted backgrounds) and for teal text on navy, where it is about 8:1.
 - In Phase 3, teal cards with white text (Home S2 bento, S11 head office) use `primary-dark` for the same reason.
+
+## Phase 2
+
+### Node.js 24 LTS
+
+Payload 3.94 requires Node `^22.23.5 || ^24.22.3 || >=26.13.1`. Node 25 (your system default) and the older 22.x versions installed through nvm are not supported, so `.nvmrc` pins 24.23.0 and `package.json` `engines` matches Payload.
+
+### Payload admin opts out of instant-navigation checks
+
+With Cache Components, Next validates that each route renders a static shell. The admin reads the login cookie on every request, so `src/app/(payload)/layout.tsx` and `admin/[[...segments]]/page.tsx` export `instant = false`. Otherwise these two files are Payload's generated files; keep the added lines if Payload regenerates them.
+
+### Cache invalidation by tag
+
+Each collection and global expires a cache tag named after its slug (`projects`, `settings`, …) in `afterChange`/`afterDelete` hooks. They use `revalidateTag(tag, { expire: 0 })` so the next visit sees the edit. Phase 3 pages tag their queries with the same names. This replaces the per-path `revalidatePath` calls in spec §6.
+
+### Field and slug naming
+
+Field names are camelCase (Payload convention); Postgres columns are snake_case automatically (`cover_image_id`, `start_date`). Collection slugs are kebab-case (`advocacy-items`), which Postgres stores as `advocacy_items`.
+
+### Child tables are array fields
+
+`project_images` and `post_images` are `gallery` array fields on projects and posts, as spec §6 allows. Gallery, partner and similar images live in the shared `media` collection.
+
+### Small collections share files
+
+The 11 small content collections are in `src/collections/content.ts`. The 4 collections written by server code (donations, payment events, contact messages, subscribers) are in `src/collections/records.ts`. The spec has one file per collection.
+
+### Simplified fields
+
+- Projects: `startDate`/`endDate` (month pickers) replace the `start_label`/`end_label` text fields. The "May 2014 – Feb 2017" label is formatted from the dates, and an empty end date means ongoing. Projects sort newest first by start date, so there is no `sort` field.
+- Core values are numbered by their sort order, so there is no separate `number` field.
+- Posts use Payload's built-in drafts (`_status`) instead of a custom `status` field.
+- Settings has no Paystack mode switch. `PAYMENTS_MODE` in `.env` is the single source of truth (spec §5.3), because it must match the API keys.
+- The fundraising goal (`goalAmount`) is in whole naira, which is easier for editors. Donation amounts are stored in kobo, as the spec requires.
+
+### Added content stores
+
+The spec says everything must be editable, but §6 had nowhere to keep the About page text or the legal pages. Added globals `about-page` (lead, body, closing statement, vision/mission/goal, home preview) and `legal-pages` (privacy policy, terms).
+
+### Admin security
+
+- Passwords must be at least 12 characters, on create and on change.
+- 5 failed logins lock the account for 10 minutes. Sessions last 8 hours.
+- The first account ever created becomes a Super Admin. After that, only a Super Admin can create users or change roles.
+- Donations, payment events, contact messages and subscribers cannot be created through the admin or REST API, only by server code.
+- GraphQL is disabled; the site uses the Local API and REST only.
+
+### Migrations
+
+Development uses Payload's automatic schema push. Phase 6 generates the initial migration (`payload migrate:create`) for production deploys.
