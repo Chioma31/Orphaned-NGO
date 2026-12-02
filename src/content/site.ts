@@ -1,12 +1,11 @@
 /**
  * Organisation details (spec section 0).
  *
- * DEMO VALUES: every value here is fake and listed in TODO-CONTENT.md.
- * In Phase 2 these move into the Payload `settings` global so they can be
- * edited in the admin panel; this file then becomes the seed source.
+ * DEMO VALUES used by `pnpm seed` to fill the Settings global (the website
+ * reads Settings, not this file). Every value is fake; see TODO-CONTENT.md.
  */
 
-export type SocialNetwork = "facebook" | "x" | "instagram" | "youtube" | "tiktok";
+import type { SocialNetwork } from "./options";
 
 export interface SocialLink {
   network: SocialNetwork;

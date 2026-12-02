@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { escapeHtml as escapeXml } from "../lib/utils";
 
 /*
  * Branded placeholder images generated locally (no third-party images).
@@ -14,10 +15,6 @@ const PALETTES = [
   ["#1E293B", "#59BFCB"],
   ["#59BFCB", "#264A50"],
 ] as const;
-
-function escapeXml(value: string): string {
-  return value.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
-}
 
 /** Split text into lines of roughly `max` characters. */
 function wrap(value: string, max: number): string[] {

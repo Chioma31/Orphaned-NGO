@@ -45,3 +45,10 @@ Every value below is **demo content**. Edit it in the admin panel at `/admin`; o
 - **Logo.** Upload a square logo mark in **Site settings → Organisation**; until then a heart icon is shown.
 - **Documentaries.** The two videos have fake IDs, so they show a play button on a plain background. Paste real YouTube links in **Home page → Documentaries**.
 - **Legal pages.** The privacy policy and terms are placeholders that need review by a qualified adviser.
+
+## Payments setup (from Phase 4)
+
+- **Paystack test key.** Add `PAYSTACK_SECRET_KEY=sk_test_…` to `.env` (Paystack dashboard → Settings → API Keys & Webhooks). Until then the donate form says online donations are unavailable.
+- **Webhook URL.** In the same dashboard page, set the test webhook URL to `https://<your-tunnel-or-domain>/api/webhooks/paystack`.
+- **Email provider.** Set `RESEND_API_KEY` (or SMTP settings) and `EMAIL_FROM` so receipts are actually delivered.
+- **Fundraising goals.** Set "Fundraising goal (₦)" on projects to show progress bars (Safe Spaces, Back to School and others have demo goals).

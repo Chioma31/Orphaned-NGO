@@ -1,0 +1,231 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowRight, Lock } from "lucide-react";
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { ariaFor, Field, FormError, inputClass, labelClass, SubmitButton } from "@/components/forms/fields";
+import { AccentBar } from "@/components/ui/primitives";
+import { en } from "@/content/en";
+import { postJson } from "@/lib/fetch";
+import { feeToCover, formatMoney, toMinor, type Currency } from "@/lib/payments/money";
+import { cn } from "@/lib/utils";
+import { donationSchema, minimumAmount, type DonationInput } from "@/lib/validation/donation";
+import { AmountPicker } from "./AmountPicker";
+import { openPaystackPopup } from "./paystack-popup";
+import type { DonateConfig, DonatePrefill } from "./types";
+
+const t = en.donate;
+
+/** Two-option toggle (donation type, currency). */
+function Segmented<V extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: V;
+  options: [V, string][];
+  onChange: (value: V) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className={labelClass}>{label}</legend>
+      <div className="grid grid-cols-2 gap-1 rounded-full bg-soft p-1">
+        {options.map(([optionValue, optionLabel]) => (
+          <button
+            key={optionValue}
+            type="button"
+            aria-pressed={value === optionValue}
+            onClick={() => onChange(optionValue)}
+            className={cn(
+              "min-h-11 rounded-full text-sm font-semibold transition",
+              value === optionValue ? "bg-white text-primary-dark shadow-sm" : "text-muted hover:text-ink",
+            )}
+          >
+            {optionLabel}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function Checkbox({ children, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { children: ReactNode }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-slate">
+      <input type="checkbox" className="size-5 rounded border-border accent-primary-dark" {...props} />
+      {children}
+    </label>
+  );
+}
+
+/** The donation form, used in the modal and on /donate. */
+export function DonateForm({ config, prefill = {} }: { config: DonateConfig; prefill?: DonatePrefill }) {
+  const [serverError, setServerError] = useState<string | null>(null);
+  // True once the payment window is opening: the page is about to navigate away.
+  const [redirecting, setRedirecting] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<DonationInput>({
+    resolver: zodResolver(donationSchema(config.minAmount)),
+    defaultValues: {
+      type: prefill.type ?? "one_time",
+      causeId: prefill.causeId ?? null,
+      currency: prefill.currency ?? "NGN",
+      amount: prefill.amount,
+      name: "",
+      email: "",
+      phone: "",
+      anonymous: false,
+      coverFee: false,
+    },
+  });
+  const [type, currency, amount, coverFee] = useWatch({ control, name: ["type", "currency", "amount", "coverFee"] });
+
+  async function onSubmit(values: DonationInput) {
+    setServerError(null);
+    const result = await postJson<{ accessCode: string; authorizationUrl: string; reference: string }>(
+      "/api/donations/initialize",
+      values,
+    );
+    if (!result.ok) {
+      setServerError(result.error ?? t.genericError);
+      return;
+    }
+    setRedirecting(true);
+    await openPaystackPopup(result);
+  }
+
+  const minor = Number.isFinite(amount) && amount > 0 ? toMinor(amount) : 0;
+  const fee = coverFee && minor ? feeToCover(minor, currency) : 0;
+  const busy = isSubmitting || redirecting;
+
+  return (
+    <div>
+      {config.testMode ? (
+        <p className="mb-5 rounded-lg bg-amber-100 px-4 py-2 text-center text-xs font-bold tracking-wider text-amber-900 uppercase">
+          {t.testMode}
+        </p>
+      ) : null}
+      <h2 className="text-center font-serif text-2xl font-black text-ink uppercase">{t.title}</h2>
+      <AccentBar center className="mt-3" />
+      <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted">
+        <Lock aria-hidden="true" className="size-3.5" /> {t.secure}
+      </p>
+
+      {!config.enabled ? (
+        <p className="mt-8 rounded-xl bg-soft p-5 text-center text-sm">
+          {t.unavailable}{" "}
+          <Link href="/contact?subject=donation" className="font-semibold text-primary-dark underline">
+            {en.hero.contactUs}
+          </Link>
+        </p>
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-5">
+          <Segmented
+            label={t.type}
+            value={type}
+            options={[
+              ["one_time", t.oneTime],
+              ["monthly", t.monthly],
+            ]}
+            onChange={(value) => setValue("type", value)}
+          />
+
+          <Field id="donate-cause" label={t.cause}>
+            <select
+              {...ariaFor("donate-cause")}
+              className={inputClass}
+              {...register("causeId", { setValueAs: (v: string) => (v === "" || v === null ? null : Number(v)) })}
+            >
+              <option value="">{t.whereNeeded}</option>
+              {config.causes.map((cause) => (
+                <option key={cause.id} value={cause.id}>
+                  {cause.title}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          <Field id="donate-name" label={t.name} error={errors.name?.message} required>
+            <input
+              {...ariaFor("donate-name", errors.name?.message)}
+              autoComplete="name"
+              className={inputClass}
+              {...register("name")}
+            />
+          </Field>
+          <Field id="donate-email" label={t.email} error={errors.email?.message} required>
+            <input
+              {...ariaFor("donate-email", errors.email?.message)}
+              type="email"
+              autoComplete="email"
+              className={inputClass}
+              {...register("email")}
+            />
+          </Field>
+          <Field id="donate-phone" label={t.phone} error={errors.phone?.message}>
+            <input
+              {...ariaFor("donate-phone", errors.phone?.message)}
+              type="tel"
+              autoComplete="tel"
+              className={inputClass}
+              {...register("phone")}
+            />
+          </Field>
+
+          {config.usdEnabled ? (
+            <Segmented<Currency>
+              label={t.currency}
+              value={currency}
+              options={[
+                ["NGN", "₦ NGN"],
+                ["USD", "$ USD"],
+              ]}
+              onChange={(value) => setValue("currency", value)}
+            />
+          ) : null}
+
+          <AmountPicker
+            currency={currency}
+            presets={currency === "NGN" ? config.presets : []}
+            minimum={minimumAmount(currency, config.minAmount)}
+            value={amount}
+            error={errors.amount?.message}
+            onPick={(value) => setValue("amount", value, { shouldValidate: true })}
+            inputProps={register("amount", { valueAsNumber: true })}
+          />
+
+          <div>
+            <Checkbox {...register("anonymous")}>{t.anonymous}</Checkbox>
+            <Checkbox {...register("coverFee")}>{t.coverFee}</Checkbox>
+            {fee > 0 ? (
+              <p className="ml-8 text-xs text-muted">
+                {t.feeNote(formatMoney(fee, currency), formatMoney(minor + fee, currency))}
+              </p>
+            ) : null}
+          </div>
+
+          <FormError message={serverError} />
+          <SubmitButton
+            pending={busy}
+            pendingLabel={t.processing}
+            label={
+              <>
+                {t.proceed} <ArrowRight aria-hidden="true" className="size-4" />
+              </>
+            }
+          />
+          <p className="text-center text-xs text-muted">{t.trust}</p>
+        </form>
+      )}
+    </div>
+  );
+}

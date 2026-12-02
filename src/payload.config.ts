@@ -23,6 +23,7 @@ import { Projects } from "./collections/Projects";
 import { ContactMessages, Donations, PaymentEvents, Subscribers } from "./collections/records";
 import { Users } from "./collections/Users";
 import { getServerEnv } from "./env";
+import { emailAdapter } from "./lib/email/adapter";
 import { AboutPage, LegalPages } from "./globals/pages";
 import { Settings } from "./globals/Settings";
 
@@ -36,6 +37,7 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: " · Admin" },
+    components: { beforeDashboard: ["/components/admin/DonationsDashboard#DonationsDashboard"] },
   },
   collections: [
     // Content
@@ -71,6 +73,7 @@ export default buildConfig({
     pool: { connectionString: env.DATABASE_URL },
   }),
   sharp,
+  email: emailAdapter(env),
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
 });

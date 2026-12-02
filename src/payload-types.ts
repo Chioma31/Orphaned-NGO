@@ -591,6 +591,7 @@ export interface Donation {
     paidAt?: string | null;
     cardBrand?: string | null;
     cardLast4?: string | null;
+    planCode?: string | null;
     subscriptionCode?: string | null;
     gatewayResponse?:
       | {
@@ -1120,6 +1121,7 @@ export interface DonationsSelect<T extends boolean = true> {
         paidAt?: T;
         cardBrand?: T;
         cardLast4?: T;
+        planCode?: T;
         subscriptionCode?: T;
         gatewayResponse?: T;
       };

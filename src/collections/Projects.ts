@@ -1,16 +1,8 @@
 import type { CollectionConfig } from "payload";
 import { contentAccess, hiddenUnlessEditor } from "../access";
+import { THEMATIC_AREAS, toOptions } from "../content/options";
 import { galleryField, imageField, slugField } from "../fields";
 import { revalidateCollection } from "../hooks/revalidate";
-
-export const THEMATIC_AREAS = [
-  { value: "gbv", label: "Gender-based violence" },
-  { value: "education", label: "Education" },
-  { value: "health", label: "Health" },
-  { value: "economic-empowerment", label: "Economic empowerment" },
-  { value: "crisis-response", label: "Crisis response" },
-  { value: "advocacy", label: "Advocacy & rights" },
-] as const;
 
 export const Projects: CollectionConfig = {
   slug: "projects",
@@ -66,7 +58,7 @@ export const Projects: CollectionConfig = {
     {
       name: "thematicArea",
       type: "select",
-      options: [...THEMATIC_AREAS],
+      options: toOptions(THEMATIC_AREAS),
       admin: { position: "sidebar" },
     },
     { name: "isFeatured", label: "Featured", type: "checkbox", defaultValue: false, admin: { position: "sidebar" } },

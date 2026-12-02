@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { en } from "@/content/en";
+import { postJson } from "@/lib/fetch";
 import { newsletterSchema } from "@/lib/validation/newsletter";
 
 export function NewsletterForm() {
@@ -19,17 +20,8 @@ export function NewsletterForm() {
       return;
     }
     setState({ status: "sending" });
-    try {
-      const response = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
-      const data = (await response.json().catch(() => null)) as { error?: string } | null;
-      setState(response.ok ? { status: "sent" } : { status: "error", message: data?.error ?? en.contact.genericError });
-    } catch {
-      setState({ status: "error", message: en.contact.genericError });
-    }
+    const result = await postJson("/api/newsletter", parsed.data);
+    setState(result.ok ? { status: "sent" } : { status: "error", message: result.error ?? en.contact.genericError });
   }
 
   if (state.status === "sent") {

@@ -2,14 +2,13 @@ import { Clock, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { ContactForm } from "@/components/forms/ContactForm";
-import { telHref } from "@/components/layout/Footer";
 import { PageHero } from "@/components/layout/PageHero";
 import { Chip, Container, IconTile, Section } from "@/components/ui/primitives";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { en } from "@/content/en";
 import { getList, getSettings } from "@/lib/data";
-import { firstParam } from "@/lib/format";
+import { firstParam, telHref } from "@/lib/format";
 import { isContactSubject } from "@/lib/validation/contact";
 
 export const metadata: Metadata = {

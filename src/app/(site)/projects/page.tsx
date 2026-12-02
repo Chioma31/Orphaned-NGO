@@ -5,7 +5,8 @@ import { ProjectCard } from "@/components/cards/ProjectCard";
 import { PageHero } from "@/components/layout/PageHero";
 import { buildHref, Pagination } from "@/components/ui/Pagination";
 import { Container } from "@/components/ui/primitives";
-import { en, thematicAreaLabels } from "@/content/en";
+import { en } from "@/content/en";
+import { THEMATIC_AREAS } from "@/content/options";
 import { getProjectLocations, getProjects } from "@/lib/data";
 import { firstParam, parsePage } from "@/lib/format";
 
@@ -17,8 +18,36 @@ export const metadata: Metadata = {
 
 type SearchParams = PageProps<"/projects">["searchParams"];
 
-const selectClass =
-  "min-h-11 rounded-full border border-border bg-white px-4 text-sm text-ink focus:border-primary-dark focus:ring-2 focus:ring-primary/30 focus:outline-none";
+/** Labelled dropdown whose first option ("All") clears the filter. */
+function FilterSelect({
+  name,
+  label,
+  value,
+  options,
+}: {
+  name: string;
+  label: string;
+  value?: string;
+  options: [value: string, label: string][];
+}) {
+  return (
+    <label className="flex flex-col gap-1 text-xs font-bold tracking-wider text-slate uppercase">
+      {label}
+      <select
+        name={name}
+        defaultValue={value ?? ""}
+        className="min-h-11 rounded-full border border-border bg-white px-4 text-sm text-ink normal-case focus:border-primary-dark focus:ring-2 focus:ring-primary/30 focus:outline-none"
+      >
+        <option value="">{en.projects.filters.any}</option>
+        {options.map(([optionValue, optionLabel]) => (
+          <option key={optionValue} value={optionValue}>
+            {optionLabel}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 async function Filters({ status, area, location }: { status?: string; area?: string; location?: string }) {
   const locations = await getProjectLocations();
@@ -26,36 +55,22 @@ async function Filters({ status, area, location }: { status?: string; area?: str
   const hasFilters = Boolean(status || area || location);
   return (
     <form method="get" aria-label={f.label} className="mb-10 flex flex-wrap items-end gap-3">
-      <label className="flex flex-col gap-1 text-xs font-bold tracking-wider text-slate uppercase">
-        {f.status}
-        <select name="status" defaultValue={status ?? ""} className={selectClass}>
-          <option value="">{f.any}</option>
-          <option value="ongoing">{f.ongoing}</option>
-          <option value="completed">{f.completed}</option>
-        </select>
-      </label>
-      <label className="flex flex-col gap-1 text-xs font-bold tracking-wider text-slate uppercase">
-        {f.area}
-        <select name="area" defaultValue={area ?? ""} className={selectClass}>
-          <option value="">{f.any}</option>
-          {Object.entries(thematicAreaLabels).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="flex flex-col gap-1 text-xs font-bold tracking-wider text-slate uppercase">
-        {f.location}
-        <select name="location" defaultValue={location ?? ""} className={selectClass}>
-          <option value="">{f.any}</option>
-          {locations.map((value) => (
-            <option key={value} value={value}>
-              {value}
-            </option>
-          ))}
-        </select>
-      </label>
+      <FilterSelect
+        name="status"
+        label={f.status}
+        value={status}
+        options={[
+          ["ongoing", f.ongoing],
+          ["completed", f.completed],
+        ]}
+      />
+      <FilterSelect name="area" label={f.area} value={area} options={Object.entries(THEMATIC_AREAS)} />
+      <FilterSelect
+        name="location"
+        label={f.location}
+        value={location}
+        options={locations.map((name) => [name, name])}
+      />
       <button
         type="submit"
         className="min-h-11 rounded-full bg-primary-dark px-6 text-xs font-bold tracking-button text-white uppercase hover:brightness-95"

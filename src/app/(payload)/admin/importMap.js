@@ -21,6 +21,9 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { DonationActions as DonationActions_2c3e2df7d18e84b82e3f31c4ed82d51f } from '../../../components/admin/DonationActions'
+import { DonationsExport as DonationsExport_50edee8f4a0bf72fec8fcf06a7be54ef } from '../../../components/admin/DonationsExport'
+import { DonationsDashboard as DonationsDashboard_bc56e95d1d605e3759af92481fa3546e } from '../../../components/admin/DonationsDashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -48,5 +51,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/DonationActions#DonationActions": DonationActions_2c3e2df7d18e84b82e3f31c4ed82d51f,
+  "/components/admin/DonationsExport#DonationsExport": DonationsExport_50edee8f4a0bf72fec8fcf06a7be54ef,
+  "/components/admin/DonationsDashboard#DonationsDashboard": DonationsDashboard_bc56e95d1d605e3759af92481fa3546e,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

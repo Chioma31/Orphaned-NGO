@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
 import { Container, Eyebrow } from "@/components/ui/primitives";
+import { en } from "@/content/en";
 
 /** Centred message used by the 404 and error pages. */
 export function ErrorState({
@@ -22,5 +24,24 @@ export function ErrorState({
         <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">{actions}</div>
       </Container>
     </section>
+  );
+}
+
+/** The 404 message, shared by not-found.tsx and global-not-found.tsx. */
+export function NotFoundState() {
+  return (
+    <ErrorState
+      eyebrow={en.errors.notFoundEyebrow}
+      title={en.errors.notFoundTitle}
+      text={en.errors.notFoundText}
+      actions={
+        <>
+          <Button href="/">{en.errors.home}</Button>
+          <Button href="/contact" variant="outline">
+            {en.hero.contactUs}
+          </Button>
+        </>
+      }
+    />
   );
 }

@@ -1,12 +1,9 @@
 import "server-only";
-import { contactSubjectLabels } from "@/content/en";
+import { CONTACT_SUBJECTS } from "@/content/options";
+import { escapeHtml } from "../utils";
 import { getSettings } from "../data";
 import { getPayload } from "../payload";
 import type { ContactInput } from "../validation/contact";
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-}
 
 /**
  * Store a contact message and notify the organisation by email.
@@ -27,7 +24,7 @@ export async function submitContactMessage(input: ContactInput): Promise<void> {
   });
 
   const settings = await getSettings();
-  const subject = contactSubjectLabels[input.subject];
+  const subject = CONTACT_SUBJECTS[input.subject];
   try {
     await payload.sendEmail({
       to: settings.email,

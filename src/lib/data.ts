@@ -1,13 +1,15 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import type { CollectionSlug, Where } from "payload";
+import type { Where } from "payload";
 import type { Project } from "@/payload-types";
 import { getPayload } from "./payload";
 
 /*
- * Cached reads for the public site. Every function tags its cache entry with
- * the collection/global slugs it reads; the Payload hooks in
- * src/hooks/revalidate.ts expire those tags when an editor saves.
+ * Cached reads for the public site.
+ *
+ * Each function starts with "use cache" and `cached(...tags)`: the tags are
+ * the collection/global slugs it reads, and the Payload hooks in
+ * src/hooks/revalidate.ts expire them when an editor saves.
  *
  * The Local API skips access control, so published-only filters are explicit.
  */
@@ -17,33 +19,57 @@ export const POSTS_PER_PAGE = 9;
 
 const published: Where = { _status: { equals: "published" } };
 
+/** Tag the current "use cache" entry and keep it for days (tags expire it sooner on edit). */
+function cached(...tags: string[]) {
+  cacheTag(...tags);
+  cacheLife("days");
+}
+
+/** Combine optional conditions into one `where` (undefined when there are none). */
+function whereAll(...conditions: (Where | false | "" | undefined)[]): Where | undefined {
+  const and = conditions.filter((c): c is Where => Boolean(c));
+  return and.length ? { and } : undefined;
+}
+
+async function findFirst<C extends "projects" | "posts">(collection: C, where: Where) {
+  const payload = await getPayload();
+  const { docs } = await payload.find({ collection, where, limit: 1, depth: 1 });
+  return docs[0] ?? null;
+}
+
+async function findSlugs(collection: "projects" | "posts", where?: Where): Promise<string[]> {
+  const payload = await getPayload();
+  const { docs } = await payload.find({
+    collection,
+    where,
+    select: { slug: true },
+    pagination: false,
+    depth: 0,
+  });
+  return docs.flatMap((doc) => (doc.slug ? [doc.slug] : []));
+}
+
 // ─── Globals ────────────────────────────────────────────────────────────────
 
 export async function getSettings() {
   "use cache";
-  cacheTag("settings", "media");
-  cacheLife("days");
-  const payload = await getPayload();
-  return payload.findGlobal({ slug: "settings", depth: 1 });
+  cached("settings", "media");
+  return (await getPayload()).findGlobal({ slug: "settings", depth: 1 });
 }
 
 export async function getAboutPage() {
   "use cache";
-  cacheTag("about-page", "media");
-  cacheLife("days");
-  const payload = await getPayload();
-  return payload.findGlobal({ slug: "about-page", depth: 1 });
+  cached("about-page", "media");
+  return (await getPayload()).findGlobal({ slug: "about-page", depth: 1 });
 }
 
 export async function getLegalPages() {
   "use cache";
-  cacheTag("legal-pages");
-  cacheLife("days");
-  const payload = await getPayload();
-  return payload.findGlobal({ slug: "legal-pages", depth: 0 });
+  cached("legal-pages");
+  return (await getPayload()).findGlobal({ slug: "legal-pages", depth: 0 });
 }
 
-// ─── Simple sorted lists ────────────────────────────────────────────────────
+// ─── Small sorted collections ───────────────────────────────────────────────
 
 type ListSlug =
   | "advocacy-items"
@@ -58,13 +84,12 @@ type ListSlug =
   | "impact-stats";
 
 /** Every document of a small content collection, in editor-defined order. */
-export async function getList<S extends ListSlug & CollectionSlug>(slug: S) {
+export async function getList<S extends ListSlug>(slug: S) {
   "use cache";
-  cacheTag(slug, "media");
-  cacheLife("days");
+  cached(slug, "media");
   const payload = await getPayload();
-  const result = await payload.find({ collection: slug, sort: "sortOrder", depth: 1, pagination: false, limit: 200 });
-  return result.docs;
+  const { docs } = await payload.find({ collection: slug, sort: "sortOrder", depth: 1, pagination: false });
+  return docs;
 }
 
 // ─── Projects ───────────────────────────────────────────────────────────────
@@ -78,16 +103,15 @@ export interface ProjectFilters {
 
 export async function getProjects({ page = 1, status, area, location }: ProjectFilters = {}) {
   "use cache";
-  cacheTag("projects", "media");
-  cacheLife("days");
+  cached("projects", "media");
   const payload = await getPayload();
-  const and: Where[] = [];
-  if (status) and.push({ status: { equals: status } });
-  if (area) and.push({ thematicArea: { equals: area } });
-  if (location) and.push({ location: { equals: location } });
   return payload.find({
     collection: "projects",
-    where: and.length ? { and } : undefined,
+    where: whereAll(
+      status && { status: { equals: status } },
+      area && { thematicArea: { equals: area } },
+      location && { location: { equals: location } },
+    ),
     sort: "-startDate",
     limit: PROJECTS_PER_PAGE,
     page,
@@ -97,81 +121,48 @@ export async function getProjects({ page = 1, status, area, location }: ProjectF
 
 export async function getProjectLocations(): Promise<string[]> {
   "use cache";
-  cacheTag("projects");
-  cacheLife("days");
+  cached("projects");
   const payload = await getPayload();
-  const { docs } = await payload.find({
-    collection: "projects",
-    select: { location: true },
-    pagination: false,
-    limit: 500,
-    depth: 0,
-  });
+  const { docs } = await payload.find({ collection: "projects", select: { location: true }, pagination: false });
   return [...new Set(docs.map((doc) => doc.location))].sort();
 }
 
-export async function getProjectSlugs(): Promise<string[]> {
+export async function getProjectSlugs() {
   "use cache";
-  cacheTag("projects");
-  cacheLife("days");
-  const payload = await getPayload();
-  const { docs } = await payload.find({
-    collection: "projects",
-    select: { slug: true },
-    pagination: false,
-    limit: 1000,
-    depth: 0,
-  });
-  return docs.map((doc) => doc.slug).filter((slug): slug is string => Boolean(slug));
+  cached("projects");
+  return findSlugs("projects");
 }
 
 export async function getProjectBySlug(slug: string) {
   "use cache";
-  cacheTag("projects", "media");
-  cacheLife("days");
-  const payload = await getPayload();
-  const { docs } = await payload.find({
-    collection: "projects",
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 1,
-  });
-  return docs[0] ?? null;
+  cached("projects", "media");
+  return findFirst("projects", { slug: { equals: slug } });
 }
 
-/** The projects shown before (newer) and after (older) this one in the listing. */
-export async function getAdjacentProjects(project: Pick<Project, "id" | "startDate">) {
+/** The projects listed just before (newer) and after (older) this one. */
+export async function getAdjacentProjects({ id, startDate }: Pick<Project, "id" | "startDate">) {
   "use cache";
-  cacheTag("projects");
-  cacheLife("days");
+  cached("projects");
   const payload = await getPayload();
-  const select = { title: true, slug: true } as const;
-  const [newer, older] = await Promise.all([
-    payload.find({
+  const neighbour = async (newer: boolean) => {
+    const { docs } = await payload.find({
       collection: "projects",
-      where: { startDate: { greater_than: project.startDate }, id: { not_equals: project.id } },
-      sort: "startDate",
+      where: { id: { not_equals: id }, startDate: newer ? { greater_than: startDate } : { less_than: startDate } },
+      sort: newer ? "startDate" : "-startDate",
+      select: { title: true, slug: true },
       limit: 1,
       depth: 0,
-      select,
-    }),
-    payload.find({
-      collection: "projects",
-      where: { startDate: { less_than: project.startDate }, id: { not_equals: project.id } },
-      sort: "-startDate",
-      limit: 1,
-      depth: 0,
-      select,
-    }),
-  ]);
-  return { previous: newer.docs[0] ?? null, next: older.docs[0] ?? null };
+    });
+    return docs[0] ?? null;
+  };
+  const [previous, next] = await Promise.all([neighbour(true), neighbour(false)]);
+  return { previous, next };
 }
 
-/** Active projects that can be chosen as a cause in the donate form. */
+/** Ongoing projects that accept donations: the causes in the donate form. */
 export async function getDonationCauses() {
   "use cache";
-  cacheTag("projects");
-  cacheLife("days");
+  cached("projects");
   const payload = await getPayload();
   const { docs } = await payload.find({
     collection: "projects",
@@ -179,24 +170,35 @@ export async function getDonationCauses() {
     select: { title: true, slug: true },
     sort: "title",
     pagination: false,
-    limit: 200,
     depth: 0,
   });
   return docs.map((doc) => ({ id: doc.id, title: doc.title, slug: doc.slug ?? "" }));
+}
+
+/** Successful NGN donations to a project, in kobo (for the fundraising progress bar). */
+export async function getRaisedForProject(projectId: number): Promise<number> {
+  "use cache";
+  cached("donations");
+  const payload = await getPayload();
+  const { docs } = await payload.find({
+    collection: "donations",
+    where: { cause: { equals: projectId }, status: { equals: "successful" }, currency: { equals: "NGN" } },
+    select: { amount: true },
+    pagination: false,
+    depth: 0,
+  });
+  return docs.reduce((sum, d) => sum + d.amount, 0);
 }
 
 // ─── Blog ───────────────────────────────────────────────────────────────────
 
 export async function getPosts({ page = 1, category }: { page?: number; category?: string } = {}) {
   "use cache";
-  cacheTag("posts", "categories", "media");
-  cacheLife("days");
+  cached("posts", "categories", "media");
   const payload = await getPayload();
-  const and: Where[] = [published];
-  if (category) and.push({ "category.slug": { equals: category } });
   return payload.find({
     collection: "posts",
-    where: { and },
+    where: whereAll(published, category && { "category.slug": { equals: category } }),
     sort: "-publishedAt",
     limit: POSTS_PER_PAGE,
     page,
@@ -206,51 +208,31 @@ export async function getPosts({ page = 1, category }: { page?: number; category
 
 export async function getLatestPosts(limit = 3) {
   "use cache";
-  cacheTag("posts", "categories", "media");
-  cacheLife("days");
+  cached("posts", "categories", "media");
   const payload = await getPayload();
   const { docs } = await payload.find({ collection: "posts", where: published, sort: "-publishedAt", limit, depth: 1 });
   return docs;
 }
 
-export async function getPostSlugs(): Promise<string[]> {
+export async function getPostSlugs() {
   "use cache";
-  cacheTag("posts");
-  cacheLife("days");
-  const payload = await getPayload();
-  const { docs } = await payload.find({
-    collection: "posts",
-    where: published,
-    select: { slug: true },
-    pagination: false,
-    limit: 1000,
-    depth: 0,
-  });
-  return docs.map((doc) => doc.slug).filter((slug): slug is string => Boolean(slug));
+  cached("posts");
+  return findSlugs("posts", published);
 }
 
 export async function getPostBySlug(slug: string) {
   "use cache";
-  cacheTag("posts", "categories", "media");
-  cacheLife("days");
-  const payload = await getPayload();
-  const { docs } = await payload.find({
-    collection: "posts",
-    where: { and: [published, { slug: { equals: slug } }] },
-    limit: 1,
-    depth: 1,
-  });
-  return docs[0] ?? null;
+  cached("posts", "categories", "media");
+  return findFirst("posts", { and: [published, { slug: { equals: slug } }] });
 }
 
 export async function getRelatedPosts(categoryId: number, excludeId: number, limit = 3) {
   "use cache";
-  cacheTag("posts", "categories", "media");
-  cacheLife("days");
+  cached("posts", "categories", "media");
   const payload = await getPayload();
   const { docs } = await payload.find({
     collection: "posts",
-    where: { and: [published, { category: { equals: categoryId } }, { id: { not_equals: excludeId } }] },
+    where: whereAll(published, { category: { equals: categoryId } }, { id: { not_equals: excludeId } }),
     sort: "-publishedAt",
     limit,
     depth: 1,
@@ -261,31 +243,19 @@ export async function getRelatedPosts(categoryId: number, excludeId: number, lim
 /** Categories with the number of published posts in each. */
 export async function getCategoriesWithCounts() {
   "use cache";
-  cacheTag("posts", "categories");
-  cacheLife("days");
+  cached("posts", "categories");
   const payload = await getPayload();
   const [{ docs: categories }, { docs: posts }] = await Promise.all([
-    payload.find({ collection: "categories", sort: "name", pagination: false, limit: 100, depth: 0 }),
-    payload.find({
-      collection: "posts",
-      where: published,
-      select: { category: true },
-      pagination: false,
-      limit: 5000,
-      depth: 0,
-    }),
+    payload.find({ collection: "categories", sort: "name", pagination: false, depth: 0 }),
+    payload.find({ collection: "posts", where: published, select: { category: true }, pagination: false, depth: 0 }),
   ]);
   const counts = new Map<number, number>();
-  for (const post of posts) {
-    const id = typeof post.category === "object" ? post.category.id : post.category;
+  for (const { category } of posts) {
+    const id = typeof category === "object" ? category.id : category;
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
   return {
     total: posts.length,
-    categories: categories.map((category) => ({
-      name: category.name,
-      slug: category.slug ?? "",
-      count: counts.get(category.id) ?? 0,
-    })),
+    categories: categories.map(({ id, name, slug }) => ({ name, slug: slug ?? "", count: counts.get(id) ?? 0 })),
   };
 }

@@ -139,3 +139,52 @@ Added `country` to Settings (used in "communities across Nigeria") so it is edit
 ### Donate buttons
 
 Until Phase 4, every DONATE button links to `/donate`, which does not exist yet and returns 404. Project pages link to `/donate?cause=<slug>` so the cause is pre-selected once the form exists.
+
+## Phase 4
+
+### Payment flow
+
+1. `POST /api/donations/initialize` validates the form (shared Zod schema), recomputes amount and fee on the server, saves a `pending` donation (`DON-<ULID>`, amounts in kobo) and opens a Paystack transaction. If Paystack refuses, the donation is marked `failed` straight away.
+2. The browser resumes that transaction in the Paystack popup. If the popup cannot load, it falls back to Paystack's hosted page.
+3. On success, the popup and Paystack's `callback_url` both go to `GET /api/donations/verify`. The server calls Paystack's verify API and marks the donation successful only if the status, amount and currency all match the saved record. It then redirects to the thank-you or failed page. This replaces the spec's separate `/donate/callback` page.
+4. `POST /api/webhooks/paystack` checks the HMAC-SHA512 signature against the raw body and logs every event in `payment-events`. For `charge.success` it re-verifies through the API instead of trusting the webhook body. Handling is idempotent, so retries and the verify redirect can overlap safely.
+5. The receipt is "claimed" with one atomic `UPDATE … WHERE receipt_sent_at IS NULL`, so the donor gets exactly one email even when the verify redirect and the webhook arrive together. If sending fails, the claim is released so "Resend receipt" or the next run can retry.
+
+### No Paystack public key
+
+The popup only needs the access code that the server's initialize call returns. The public key is never used, so it is not in `.env`; there is one less value to manage. Spec §5.3 lists it.
+
+### Monthly donations
+
+Each monthly amount uses a Paystack plan, looked up or created on demand (`monthlyPlan`). The plan code is saved on the donation. Later renewal charges arrive as `charge.success` with a new reference and are recorded as new successful donations linked to the original donor and cause. `subscription.create` stores the subscription code. `subscription.disable` and `invoice.payment_failed` are kept in the event log for the finance team.
+
+### Fees
+
+"Cover the transaction fee" uses Paystack's published Nigerian pricing (1.5%, plus ₦100 from ₦2,500, capped at ₦2,000), grossed up so the organisation receives the full donation. USD is approximated as 3.9%. The form shows the fee before payment, and the server recomputes it. If Paystack changes its prices, edit `src/lib/payments/money.ts`.
+
+### Email
+
+Payload's email adapter is chosen from `.env`: Resend when `RESEND_API_KEY` is set, otherwise SMTP when `SMTP_HOST` is set, otherwise the console. Receipts and admin notices use React Email (the `react-email` package; `@react-email/components` is deprecated) and share one details table with the PDF receipt (`@react-pdf/renderer`), so all three always show the same figures.
+
+### Admin tools
+
+- Dashboard (finance and super admins): totals for this month, this year and all time (NGN; USD shown separately), donor count, a 12-month chart (Recharts), top causes and the latest 10 donations. Figures come from a small pure function (`src/lib/donation-stats.ts`), which is fine for an NGO's volume.
+- Donations list: "Export all donations (CSV)" link.
+- Donation page: "Re-verify with Paystack" and "Resend receipt" buttons.
+
+### Scheduled re-check
+
+`vercel.json` runs `/api/cron/reverify-donations` hourly. It re-verifies donations still pending after 30 minutes and marks them `abandoned` after 24 hours. On a VPS, call the same URL from cron with the `CRON_SECRET` bearer token (Phase 6).
+
+### Shared code added for DRY
+
+- `readPost()` (`src/lib/http.ts`): origin check, rate limit and validation for every public POST.
+- `postJson()` (`src/lib/fetch.ts`): one way for forms to call our API.
+- `useDialog()`: focus trap, Escape and scroll lock, used by the mobile menu and the donate popup.
+- `forms/fields.tsx`: Field, error and submit button parts shared by all forms.
+- `validation/fields.ts`: name/email/phone rules shared by all schemas.
+- `content/options.ts`: thematic areas, contact subjects and social networks, defined once for both the admin and the website.
+
+### Still in-memory rate limiting
+
+Unchanged from Phase 3. Upstash would mean a new external service, so per the spec's rules this waits for your go-ahead (Phase 6).

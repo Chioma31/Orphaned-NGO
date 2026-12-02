@@ -3,67 +3,25 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useId, useState, type ReactNode } from "react";
+import { useDialog } from "@/components/ui/useDialog";
 import { en, type NavItem } from "@/content/en";
 import { cn, isActivePath } from "@/lib/utils";
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
-
 /**
  * Hamburger button + full-height slide-in drawer, shown below the `xl` breakpoint.
- * Locks page scroll while open, closes on Esc / overlay click / link click,
- * keeps keyboard focus inside the drawer and returns it to the button on close.
+ * Closes on Esc / overlay click / link click; see useDialog for focus and scroll handling.
  */
 export function MobileNav({ items, donateSlot }: { items: readonly NavItem[]; donateSlot: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const drawerRef = useDialog(open, close);
   const pathname = usePathname();
   const drawerId = useId();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const drawerRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-
-  const close = useCallback(() => {
-    setOpen(false);
-    triggerRef.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        close();
-        return;
-      }
-      if (event.key !== "Tab" || !drawerRef.current) return;
-      const focusable = Array.from(drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (!first || !last) return;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = overflow;
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, close]);
 
   return (
     <div className="xl:hidden">
       <button
-        ref={triggerRef}
         type="button"
         aria-label={en.header.openMenu}
         aria-expanded={open}
@@ -97,7 +55,6 @@ export function MobileNav({ items, donateSlot }: { items: readonly NavItem[]; do
       >
         <div className="flex justify-end p-4">
           <button
-            ref={closeRef}
             type="button"
             aria-label={en.header.closeMenu}
             onClick={close}
@@ -115,7 +72,7 @@ export function MobileNav({ items, donateSlot }: { items: readonly NavItem[]; do
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={() => setOpen(false)}
+                    onClick={close}
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "block py-4 text-xs font-semibold tracking-nav uppercase transition-colors",
@@ -130,7 +87,7 @@ export function MobileNav({ items, donateSlot }: { items: readonly NavItem[]; do
           </ul>
         </nav>
 
-        <div className="p-6" onClick={() => setOpen(false)}>
+        <div className="p-6" onClick={close}>
           {donateSlot}
         </div>
       </div>

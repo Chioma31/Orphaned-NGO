@@ -1,8 +1,10 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { MediaImage } from "@/components/media/MediaImage";
+import { cardClass } from "@/components/ui/primitives";
 import { en } from "@/content/en";
 import { formatMonthRange } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { Project } from "@/payload-types";
 
 /** Project card: text on top, cover image at the bottom. The whole card is one link. */
@@ -11,7 +13,7 @@ export function ProjectCard({ project, headingLevel = "h3" }: { project: Project
   const photos = (project.gallery?.length ?? 0) + 1;
   const href = `/projects/${project.slug}`;
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow duration-300 focus-within:shadow-xl hover:shadow-xl">
+    <article className={cn(cardClass, "group relative flex h-full flex-col")}>
       <div className="flex flex-1 flex-col p-6">
         <Heading className="font-serif text-xl leading-snug font-semibold text-heading-teal">
           <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">

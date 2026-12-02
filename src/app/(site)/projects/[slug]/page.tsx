@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { toGalleryItems } from "@/components/home/sections";
+import { DonateButton } from "@/components/layout/DonateButton";
 import { GalleryLightbox } from "@/components/media/GalleryLightbox";
 import { MediaImage } from "@/components/media/MediaImage";
 import { RichText } from "@/components/RichText";
@@ -10,9 +11,32 @@ import { Button } from "@/components/ui/Button";
 import { Container, Section } from "@/components/ui/primitives";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { en } from "@/content/en";
-import { getAdjacentProjects, getProjectBySlug, getProjectSlugs, getSettings } from "@/lib/data";
+import { getAdjacentProjects, getProjectBySlug, getProjectSlugs, getRaisedForProject, getSettings } from "@/lib/data";
 import { formatMonthRange } from "@/lib/format";
 import { imageSource } from "@/lib/media";
+import { formatMoney, toMinor } from "@/lib/payments/money";
+
+/** "₦1.2M raised of ₦3M" bar. Amounts in kobo. */
+function GoalProgress({ raised, goal }: { raised: number; goal: number }) {
+  const percent = Math.min(100, Math.round((raised / goal) * 100));
+  return (
+    <div className="mx-auto mt-6 max-w-md text-left">
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        aria-label={en.donate.raised(formatMoney(raised, "NGN"), formatMoney(goal, "NGN"))}
+        className="h-3 overflow-hidden rounded-full bg-white"
+      >
+        <div className="h-full rounded-full bg-primary-dark" style={{ width: `${percent}%` }} />
+      </div>
+      <p className="mt-2 text-sm font-semibold text-slate">
+        {en.donate.raised(formatMoney(raised, "NGN"), formatMoney(goal, "NGN"))}
+      </p>
+    </div>
+  );
+}
 
 export async function generateStaticParams() {
   const slugs = await getProjectSlugs();
@@ -37,7 +61,11 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
 
-  const [{ previous, next }, settings] = await Promise.all([getAdjacentProjects(project), getSettings()]);
+  const [{ previous, next }, settings, raised] = await Promise.all([
+    getAdjacentProjects(project),
+    getSettings(),
+    project.goalAmount ? getRaisedForProject(project.id) : 0,
+  ]);
   const dates = formatMonthRange(project.startDate, project.endDate, en.common.present);
   const gallery = toGalleryItems([
     { image: project.coverImage, caption: project.title },
@@ -98,10 +126,12 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         <div className="mx-auto max-w-3xl rounded-3xl bg-mint p-8 text-center sm:p-12">
           <h2 className="font-serif text-2xl font-black text-ink uppercase sm:text-3xl">{en.projects.supportTitle}</h2>
           <p className="mt-4">{en.projects.supportText(settings.country)}</p>
+          {project.acceptsDonations && project.goalAmount ? (
+            <GoalProgress raised={raised} goal={toMinor(project.goalAmount)} />
+          ) : null}
           <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
             {project.acceptsDonations ? (
-              // Phase 4: opens the donate modal with this project pre-selected.
-              <Button href={`/donate?cause=${project.slug}`}>{en.donate.buttonLong}</Button>
+              <DonateButton label={en.donate.buttonLong} prefill={{ causeId: project.id }} />
             ) : null}
             <Button href="/projects" variant="outline">
               {en.projects.viewAll}

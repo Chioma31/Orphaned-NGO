@@ -19,7 +19,6 @@ import { AdvocacyPosterCard } from "@/components/cards/AdvocacyCards";
 import { BlogCard } from "@/components/cards/BlogCard";
 import { ProjectCard } from "@/components/cards/ProjectCard";
 import { DonateButton } from "@/components/layout/DonateButton";
-import { telHref } from "@/components/layout/Footer";
 import { Carousel } from "@/components/media/Carousel";
 import { GalleryLightbox, type GalleryItem } from "@/components/media/GalleryLightbox";
 import { LiteYouTube } from "@/components/media/LiteYouTube";
@@ -29,6 +28,7 @@ import { Container, Eyebrow, IconTile, LeadQuote, Section } from "@/components/u
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { en } from "@/content/en";
 import { getAboutPage, getLatestPosts, getList, getProjects, getSettings } from "@/lib/data";
+import { telHref } from "@/lib/format";
 import { imageSource, type MediaRef } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { SuccessStoriesSlider } from "./SuccessStoriesSlider";

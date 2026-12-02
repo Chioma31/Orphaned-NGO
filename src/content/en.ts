@@ -23,31 +23,6 @@ export const legalNav: NavItem[] = [
   { label: "Terms of Use", href: "/terms" },
 ];
 
-export const contactSubjectLabels = {
-  general: "General Inquiry",
-  partnership: "Partnership Opportunity",
-  donation: "Donation Information",
-  program: "Program Application",
-  volunteer: "Volunteer",
-} as const;
-
-export const thematicAreaLabels: Record<string, string> = {
-  gbv: "Gender-based violence",
-  education: "Education",
-  health: "Health",
-  "economic-empowerment": "Economic empowerment",
-  "crisis-response": "Crisis response",
-  advocacy: "Advocacy & rights",
-};
-
-export const socialLabels: Record<string, string> = {
-  facebook: "Facebook",
-  x: "X",
-  instagram: "Instagram",
-  youtube: "YouTube",
-  tiktok: "TikTok",
-};
-
 export const en = {
   skipToContent: "Skip to content",
   header: {
@@ -60,6 +35,53 @@ export const en = {
   donate: {
     button: "Donate",
     buttonLong: "Donate Now",
+    title: "Make a Donation",
+    secure: "Secure payment via Paystack",
+    testMode: "Test mode: no real money is charged",
+    close: "Close",
+    type: "Donation type",
+    oneTime: "One-time",
+    monthly: "Monthly",
+    cause: "Cause",
+    whereNeeded: "Where needed most",
+    name: "Full Name",
+    email: "Email Address",
+    phone: "Phone (optional)",
+    currency: "Currency",
+    amount: "Amount",
+    amountPlaceholder: "Enter amount",
+    minimum: (label: string) => `Minimum: ${label}`,
+    anonymous: "Make my donation anonymous",
+    coverFee: "Cover the transaction fee",
+    feeNote: (fee: string, total: string) => `Adds ${fee}, so you pay ${total}.`,
+    proceed: "Proceed to Payment",
+    processing: "Processing…",
+    trust: "Payments are encrypted and processed by Paystack. We never see or store your card details.",
+    unavailable: "Online donations are not available yet. Please contact us to give another way.",
+    genericError: "We could not start the payment. Please try again.",
+    pageEyebrow: "Support Our Work",
+    pageSubtitle: "Your gift protects, educates and empowers women and children.",
+    thankYou: {
+      eyebrow: "Thank You",
+      title: "Your Donation Was Received",
+      text: "Thank you for standing with women and children. A receipt has been sent to your email.",
+      pending: "We are confirming your payment with the bank. Your receipt will arrive by email as soon as it clears.",
+      amount: "Amount",
+      reference: "Reference",
+      share: "Tell your friends",
+      shareText: (org: string) => `I just donated to ${org}. Join me!`,
+      newsletter: "Follow our work",
+      home: "Back to Home",
+    },
+    failed: {
+      eyebrow: "Payment Not Completed",
+      title: "Your Donation Did Not Go Through",
+      cancelled: "You closed the payment window before finishing. No money was taken.",
+      text: "The payment was not completed and no money was taken. You can try again, or contact us if this keeps happening.",
+      tryAgain: "Try Again",
+      contact: (email: string) => `Need help? Email ${email}.`,
+    },
+    raised: (raised: string, goal: string) => `${raised} raised of ${goal}`,
   },
   footer: {
     quickAccess: "Quick Access",

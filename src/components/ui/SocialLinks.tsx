@@ -1,6 +1,6 @@
 import { siFacebook, siInstagram, siTiktok, siX, siYoutube, type SimpleIcon } from "simple-icons";
-import { en, socialLabels } from "@/content/en";
-import type { SocialNetwork } from "@/content/site";
+import { en } from "@/content/en";
+import { SOCIAL_NETWORKS, type SocialNetwork } from "@/content/options";
 import { cn } from "@/lib/utils";
 
 const icons: Record<SocialNetwork, SimpleIcon> = {
@@ -49,7 +49,7 @@ export function SocialLinks({
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${en.social.followUs} ${socialLabels[link.network] ?? link.network}`}
+            aria-label={`${en.social.followUs} ${SOCIAL_NETWORKS[link.network]}`}
             className={cn("grid size-11 place-items-center rounded-full transition-colors", variants[variant])}
           >
             <SocialIcon network={link.network} />

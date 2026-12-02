@@ -5,8 +5,8 @@ import { z } from "zod";
  *
  * `env` holds values that are safe in the browser. Server secrets are read
  * through `getServerEnv()`, which the Payload config calls on boot, so a
- * missing or malformed secret stops the server immediately. Secrets are never
- * prefixed NEXT_PUBLIC_, so Next.js never inlines them into client bundles.
+ * malformed secret stops the server immediately. Secrets are never prefixed
+ * NEXT_PUBLIC_, so Next.js never inlines them into client bundles.
  */
 
 function parse<T extends z.ZodType>(schema: T, values: Record<string, string | undefined>): z.infer<T> {
@@ -16,6 +16,10 @@ function parse<T extends z.ZodType>(schema: T, values: Record<string, string | u
   }
   return result.data;
 }
+
+/** Treat empty strings in .env as "not set". */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
 
 const publicSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -31,16 +35,33 @@ export const env = parse(publicSchema, {
 const serverSchema = publicSchema.extend({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: "DATABASE_URL must be a postgres:// connection string" }),
   PAYLOAD_SECRET: z.string().min(32, "PAYLOAD_SECRET must be at least 32 characters"),
+
+  // Payments (Paystack). Donations stay disabled until the secret key is set.
+  // (No public key is needed: the popup resumes a transaction the server opened.)
+  PAYMENTS_MODE: z.enum(["test", "live"]).default("test"),
+  PAYSTACK_SECRET_KEY: optional(z.string().regex(/^sk_(test|live)_/, "PAYSTACK_SECRET_KEY must start with sk_")),
+
+  // Email: Resend if RESEND_API_KEY is set, otherwise SMTP if SMTP_HOST is set, otherwise console only.
+  EMAIL_FROM: z.email().default("no-reply@example.org"),
+  EMAIL_FROM_NAME: z.string().default("Website"),
+  RESEND_API_KEY: optional(z.string()),
+  SMTP_HOST: optional(z.string()),
+  SMTP_PORT: z.coerce.number().default(587),
+  SMTP_USER: optional(z.string()),
+  SMTP_PASS: optional(z.string()),
+
+  // Protects /api/cron/* (Vercel Cron sends it as a Bearer token).
+  CRON_SECRET: optional(z.string().min(16, "CRON_SECRET must be at least 16 characters")),
 });
 
-let serverEnv: z.infer<typeof serverSchema> | undefined;
+export type ServerEnv = z.infer<typeof serverSchema>;
 
-export function getServerEnv(): z.infer<typeof serverSchema> {
-  serverEnv ??= parse(serverSchema, {
-    NODE_ENV: process.env.NODE_ENV,
-    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
-    DATABASE_URL: process.env.DATABASE_URL,
-    PAYLOAD_SECRET: process.env.PAYLOAD_SECRET,
-  });
+let serverEnv: ServerEnv | undefined;
+
+export function getServerEnv(): ServerEnv {
+  serverEnv ??= parse(serverSchema, process.env);
+  if (serverEnv.PAYSTACK_SECRET_KEY && !serverEnv.PAYSTACK_SECRET_KEY.startsWith(`sk_${serverEnv.PAYMENTS_MODE}_`)) {
+    throw new Error(`PAYSTACK_SECRET_KEY does not match PAYMENTS_MODE=${serverEnv.PAYMENTS_MODE}`);
+  }
   return serverEnv;
 }

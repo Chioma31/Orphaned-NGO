@@ -6,6 +6,7 @@ import { AccentBar, Container } from "@/components/ui/primitives";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { en, legalNav, mainNav } from "@/content/en";
 import { getSettings } from "@/lib/data";
+import { telHref } from "@/lib/format";
 
 async function getCurrentYear() {
   "use cache";
@@ -24,11 +25,6 @@ function ContactRow({ icon, children }: { icon: ReactNode; children: ReactNode }
       <span>{children}</span>
     </li>
   );
-}
-
-/** Digits and leading + only, for tel: links. */
-export function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
 
 export async function Footer() {

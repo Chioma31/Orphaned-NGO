@@ -1,6 +1,8 @@
 import { Inter, Merriweather } from "next/font/google";
 import type { ReactNode } from "react";
+import { DonateModal } from "@/components/donate/DonateModal";
 import { en } from "@/content/en";
+import { getDonateConfig } from "@/lib/donate-config";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 
@@ -18,8 +20,9 @@ const inter = Inter({
   display: "swap",
 });
 
-/** <html> shell for the public site: fonts, skip link, header and footer. */
-export function SiteDocument({ children }: { children: ReactNode }) {
+/** <html> shell for the public site: fonts, skip link, header, footer and the donate modal. */
+export async function SiteDocument({ children }: { children: ReactNode }) {
+  const donateConfig = await getDonateConfig();
   return (
     <html lang="en" className={`${merriweather.variable} ${inter.variable}`}>
       <body className="flex min-h-screen flex-col">
@@ -34,6 +37,7 @@ export function SiteDocument({ children }: { children: ReactNode }) {
           {children}
         </main>
         <Footer />
+        <DonateModal config={donateConfig} />
       </body>
     </html>
   );

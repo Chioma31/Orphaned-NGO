@@ -1,0 +1,93 @@
+// Styles for the project's custom admin components (Payload's own theme variables).
+
+.donations-dashboard {
+  margin-bottom: 2.5rem;
+
+  h2 {
+    margin-bottom: 1rem;
+  }
+  h3 {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+  }
+
+  &__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+
+    li {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 1.25rem;
+      border-radius: 8px;
+      background: var(--theme-elevation-50);
+    }
+    span {
+      color: var(--theme-elevation-500);
+      font-size: 0.8rem;
+    }
+    strong {
+      font-size: 1.5rem;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  &__card {
+    padding: 1.25rem;
+    border: 1px solid var(--theme-elevation-100);
+    border-radius: 8px;
+
+    ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    ol li {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.4rem 0;
+      border-bottom: 1px solid var(--theme-elevation-100);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    th,
+    td {
+      text-align: left;
+      padding: 0.5rem;
+      border-bottom: 1px solid var(--theme-elevation-100);
+    }
+  }
+}
+
+.donations-export {
+  margin-bottom: 1rem;
+  a {
+    font-weight: 600;
+  }
+}
+
+.donation-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  .btn {
+    margin: 0;
+  }
+}

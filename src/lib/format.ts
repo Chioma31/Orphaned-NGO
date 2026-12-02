@@ -31,3 +31,8 @@ export function firstParam(value: string | string[] | undefined): string | undef
   const raw = Array.isArray(value) ? value[0] : value;
   return raw?.trim() || undefined;
 }
+
+/** tel: link for a display phone number ("+234 800 000 0000" → "tel:+2348000000000"). */
+export function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}

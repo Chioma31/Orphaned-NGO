@@ -1,9 +1,10 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { MediaImage } from "@/components/media/MediaImage";
-import { Chip } from "@/components/ui/primitives";
+import { cardClass, Chip } from "@/components/ui/primitives";
 import { en } from "@/content/en";
 import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { Post } from "@/payload-types";
 
 export function BlogCard({ post, headingLevel = "h3" }: { post: Post; headingLevel?: "h2" | "h3" }) {
@@ -11,7 +12,7 @@ export function BlogCard({ post, headingLevel = "h3" }: { post: Post; headingLev
   const category = typeof post.category === "object" ? post.category : null;
   const href = `/blog/${post.slug}`;
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow duration-300 focus-within:shadow-xl hover:shadow-xl">
+    <article className={cn(cardClass, "group relative flex h-full flex-col")}>
       <div className="relative aspect-[16/10] overflow-hidden bg-soft">
         <MediaImage
           media={post.coverImage}

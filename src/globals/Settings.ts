@@ -1,15 +1,8 @@
 import type { GlobalConfig } from "payload";
 import { anyone, editors, superAdminField } from "../access";
+import { SOCIAL_NETWORKS, toOptions } from "../content/options";
 import { imageField } from "../fields";
 import { revalidateGlobal } from "../hooks/revalidate";
-
-export const SOCIAL_NETWORKS = [
-  { value: "facebook", label: "Facebook" },
-  { value: "x", label: "X" },
-  { value: "instagram", label: "Instagram" },
-  { value: "youtube", label: "YouTube" },
-  { value: "tiktok", label: "TikTok" },
-] as const;
 
 export const Settings: GlobalConfig = {
   slug: "settings",
@@ -105,7 +98,7 @@ export const Settings: GlobalConfig = {
                 {
                   type: "row",
                   fields: [
-                    { name: "network", type: "select", required: true, options: [...SOCIAL_NETWORKS] },
+                    { name: "network", type: "select", required: true, options: toOptions(SOCIAL_NETWORKS) },
                     { name: "url", label: "Link", type: "text", required: true },
                   ],
                 },

@@ -1,5 +1,7 @@
 import type { CollectionConfig } from "payload";
 import { editors, finance, hiddenUnlessEditor, hiddenUnlessFinance, nobody, superAdmins } from "../access";
+import { CONTACT_SUBJECTS, toOptions } from "../content/options";
+import { revalidateCollection } from "../hooks/revalidate";
 
 /*
  * Records written by the server (donations, payment webhooks, form
@@ -15,6 +17,7 @@ export const Donations: CollectionConfig = {
     group: "Donations",
     hidden: hiddenUnlessFinance,
     description: "Amounts are stored in kobo/cents (₦1 = 100). Records are created by the payment system only.",
+    components: { beforeListTable: ["/components/admin/DonationsExport#DonationsExport"] },
   },
   access: {
     read: finance,
@@ -23,8 +26,15 @@ export const Donations: CollectionConfig = {
     delete: superAdmins,
   },
   defaultSort: "-createdAt",
+  // Project pages show money raised, so they refresh when a donation changes.
+  hooks: revalidateCollection("donations"),
   fields: [
     { name: "reference", type: "text", required: true, unique: true, index: true, admin: { readOnly: true } },
+    {
+      name: "actions",
+      type: "ui",
+      admin: { position: "sidebar", components: { Field: "/components/admin/DonationActions#DonationActions" } },
+    },
     {
       name: "status",
       type: "select",
@@ -108,6 +118,7 @@ export const Donations: CollectionConfig = {
         { name: "paidAt", type: "date", admin: { date: { pickerAppearance: "dayAndTime" } } },
         { name: "cardBrand", type: "text" },
         { name: "cardLast4", label: "Card last 4", type: "text", maxLength: 4 },
+        { name: "planCode", type: "text", index: true },
         { name: "subscriptionCode", type: "text", index: true },
         { name: "gatewayResponse", type: "json" },
       ],
@@ -145,14 +156,6 @@ export const PaymentEvents: CollectionConfig = {
   ],
 };
 
-export const CONTACT_SUBJECTS = [
-  { value: "general", label: "General Inquiry" },
-  { value: "partnership", label: "Partnership Opportunity" },
-  { value: "donation", label: "Donation Information" },
-  { value: "program", label: "Program Application" },
-  { value: "volunteer", label: "Volunteer" },
-] as const;
-
 export const ContactMessages: CollectionConfig = {
   slug: "contact-messages",
   labels: { singular: "Contact message", plural: "Contact messages" },
@@ -173,7 +176,13 @@ export const ContactMessages: CollectionConfig = {
     { name: "name", type: "text", required: true, admin: { readOnly: true } },
     { name: "email", type: "email", required: true, admin: { readOnly: true } },
     { name: "phone", type: "text", admin: { readOnly: true } },
-    { name: "subject", type: "select", required: true, options: [...CONTACT_SUBJECTS], admin: { readOnly: true } },
+    {
+      name: "subject",
+      type: "select",
+      required: true,
+      options: toOptions(CONTACT_SUBJECTS),
+      admin: { readOnly: true },
+    },
     { name: "message", type: "textarea", required: true, admin: { readOnly: true } },
     {
       name: "readAt",
