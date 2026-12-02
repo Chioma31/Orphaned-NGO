@@ -8,6 +8,8 @@ export interface DonateConfig {
   causes: { id: number; title: string }[];
   /** Preset amounts in naira. */
   presets: number[];
+  /** Preset amounts in dollars. */
+  usdPresets: number[];
   /** Minimum NGN donation in naira. */
   minAmount: number;
   usdEnabled: boolean;

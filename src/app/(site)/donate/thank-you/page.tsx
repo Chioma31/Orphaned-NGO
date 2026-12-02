@@ -1,6 +1,7 @@
 import { CheckCircle2, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { TrackDonation } from "@/components/analytics/TrackDonation";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
 import { ShareButtons } from "@/components/ShareButtons";
 import { Button } from "@/components/ui/Button";
@@ -9,7 +10,7 @@ import { en } from "@/content/en";
 import { env } from "@/env";
 import { getSettings } from "@/lib/data";
 import { firstParam } from "@/lib/format";
-import { formatMoney } from "@/lib/payments/money";
+import { formatMoney, toMajor } from "@/lib/payments/money";
 import { getDonationSummary } from "@/lib/services/donations";
 
 export const metadata: Metadata = { title: en.donate.thankYou.title, robots: { index: false } };
@@ -23,6 +24,13 @@ async function Receipt({ searchParams }: { searchParams: PageProps<"/donate/than
   const pending = donation.status !== "successful";
   return (
     <>
+      {pending ? null : (
+        <TrackDonation
+          reference={donation.reference}
+          amount={toMajor(donation.amount + donation.fee)}
+          currency={donation.currency}
+        />
+      )}
       <p className="flex items-start justify-center gap-2">
         {pending ? <Clock aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary-dark" /> : null}
         {pending ? t.pending : t.text}

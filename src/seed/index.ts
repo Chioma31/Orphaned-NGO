@@ -10,7 +10,7 @@ import { site } from "../content/site";
 import config from "../payload.config";
 import * as data from "./data";
 import { bulletList, heading, paragraph, paragraphs, richText } from "./lexical";
-import { placeholderPng, type PlaceholderOptions } from "./placeholders";
+import { placeholderPng } from "./placeholders";
 
 const context = { disableRevalidate: true };
 // `payload run` forwards positional arguments only, so the flag is the word "reset".
@@ -38,23 +38,19 @@ function monthToISO(month: string): string {
   return new Date(`${month}-01T00:00:00Z`).toISOString();
 }
 
-async function createImage(
-  payload: Payload,
-  alt: string,
-  options: Omit<PlaceholderOptions, "label"> & { label?: string },
-) {
-  const png = await placeholderPng({ label: alt, ...options });
-  const name = `${alt
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 60)}.png`;
+let placeholderId: number | undefined;
+
+/** Every image slot points at one shared placeholder until real photos are uploaded. */
+async function createImage(payload: Payload, ..._args: unknown[]): Promise<number> {
+  if (placeholderId) return placeholderId;
+  const png = await placeholderPng();
   const doc = await payload.create({
     collection: "media",
-    data: { alt },
-    file: { data: png, mimetype: "image/png", name, size: png.length },
+    data: { alt: "Placeholder image" },
+    file: { data: png, mimetype: "image/png", name: "placeholder.png", size: png.length },
     context,
   });
+  placeholderId = doc.id;
   return doc.id;
 }
 
@@ -235,7 +231,7 @@ async function seed(payload: Payload) {
   }
 
   logger.info("Settings and pages…");
-  const heroImage = await createImage(payload, "Women and children in a community gathering", {
+  const heroImage = await createImage(payload, "Hero photo", {
     // No label: the hero heading sits on top of this image.
     label: "",
     width: 1920,
@@ -271,7 +267,8 @@ async function seed(payload: Payload) {
       donations: {
         presetAmounts: [500, 1000, 2500, 5000, 10000].map((amount) => ({ amount })),
         minAmount: 100,
-        usdEnabled: false,
+        usdEnabled: true,
+        usdPresetAmounts: [10, 25, 50, 100, 250].map((amount) => ({ amount })),
       },
       analytics: { provider: "none" },
     },

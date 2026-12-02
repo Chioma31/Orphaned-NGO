@@ -1,11 +1,14 @@
 "use client";
 
 import { X } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useDialog } from "@/components/ui/useDialog";
 import { en } from "@/content/en";
-import { DonateForm } from "./DonateForm";
 import type { DonateConfig } from "./types";
 import { useDonateModal } from "./useDonateModal";
+
+// Loaded on first open, so the form libraries are not part of every page.
+const DonateForm = dynamic(() => import("./DonateForm").then((m) => m.DonateForm));
 
 /** The donate dialog, rendered once in the site layout and opened by any DonateButton. */
 export function DonateModal({ config }: { config: DonateConfig }) {

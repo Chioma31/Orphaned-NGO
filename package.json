@@ -23,7 +23,8 @@
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
     "seed": "payload run src/seed/index.ts",
-    "seed:reset": "payload run src/seed/index.ts reset"
+    "seed:reset": "payload run src/seed/index.ts reset",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -56,6 +57,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^24.19.4",

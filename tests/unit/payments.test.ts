@@ -16,7 +16,8 @@ describe("money", () => {
 
   it("formats naira and dollars", () => {
     expect(formatMoney(250_000, "NGN")).toBe("₦2,500");
-    expect(formatMoney(2550, "USD")).toBe("$25.5");
+    expect(formatMoney(2550, "USD")).toBe("$25.50");
+    expect(formatMoney(13_960, "NGN")).toBe("₦139.60");
   });
 
   it("applies Paystack NGN pricing: 1.5%, +₦100 from ₦2,500, capped at ₦2,000", () => {

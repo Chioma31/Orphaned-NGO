@@ -20,13 +20,15 @@ export function MediaImage({ media, size, fill = false, sizes, className, preloa
   if (!source) return null;
   const altText = alt ?? source.alt;
   return fill ? (
-    <Image src={source.src} alt={altText} sizes={sizes} preload={preload} fill className={cn("object-cover", className)} />
+    <Image src={source.src} alt={altText} sizes={sizes} preload={preload}
+      fetchPriority={preload ? "high" : undefined} fill className={cn("object-cover", className)} />
   ) : (
     <Image
       src={source.src}
       alt={altText}
       sizes={sizes}
       preload={preload}
+      fetchPriority={preload ? "high" : undefined}
       width={source.width}
       height={source.height}
       className={className}

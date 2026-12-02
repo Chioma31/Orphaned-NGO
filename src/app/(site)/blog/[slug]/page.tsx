@@ -1,4 +1,5 @@
 import { ChevronLeft } from "lucide-react";
+import { JsonLd } from "@/components/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,9 +11,10 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { Chip, Container, Section } from "@/components/ui/primitives";
 import { en } from "@/content/en";
 import { env } from "@/env";
-import { getPostBySlug, getPostSlugs, getRelatedPosts } from "@/lib/data";
+import { getPostBySlug, getPostSlugs, getRelatedPosts, getSettings } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { imageSource } from "@/lib/media";
+import { articleSchema } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const slugs = await getPostSlugs();
@@ -42,11 +44,12 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   if (!post) notFound();
 
   const category = typeof post.category === "object" ? post.category : null;
-  const related = category ? await getRelatedPosts(category.id, post.id) : [];
+  const [related, settings] = await Promise.all([category ? getRelatedPosts(category.id, post.id) : [], getSettings()]);
   const slides = post.gallery?.length ? post.gallery : [{ image: post.coverImage, caption: null, id: "cover" }];
 
   return (
     <>
+      <JsonLd data={articleSchema(post, settings.orgName)} />
       <Section>
         <article className="mx-auto max-w-3xl">
           <div className="flex flex-wrap items-center gap-3 text-sm">

@@ -12,17 +12,19 @@ export const toMajor = (minor: number): number => minor / 100;
 
 const formatters = new Map<string, Intl.NumberFormat>();
 
-/** "₦2,500" / "$25.50" from a minor-unit amount. */
+/** "₦2,500" for whole amounts, "₦139.60" / "$25.50" when there are kobo/cents. */
 export function formatMoney(minor: number, currency: Currency): string {
-  let formatter = formatters.get(currency);
+  const decimals = minor % 100 === 0 ? 0 : 2;
+  const key = `${currency}:${decimals}`;
+  let formatter = formatters.get(key);
   if (!formatter) {
     formatter = new Intl.NumberFormat(currency === "NGN" ? "en-NG" : "en-US", {
       style: "currency",
       currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
     });
-    formatters.set(currency, formatter);
+    formatters.set(key, formatter);
   }
   return formatter.format(toMajor(minor));
 }

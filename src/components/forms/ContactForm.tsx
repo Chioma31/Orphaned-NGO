@@ -5,14 +5,16 @@ import { CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { en } from "@/content/en";
-import { CONTACT_SUBJECTS, type ContactSubject } from "@/content/options";
+import { CONTACT_SUBJECTS } from "@/content/options";
 import { postJson } from "@/lib/fetch";
 import { cn } from "@/lib/utils";
-import { contactSchema, type ContactInput } from "@/lib/validation/contact";
+import { contactSchema, isContactSubject, type ContactInput } from "@/lib/validation/contact";
 import { ariaFor, Field, FormError, Honeypot, inputClass, SubmitButton } from "./fields";
+import { useQueryPrefill } from "./useQueryPrefill";
 
-export function ContactForm({ defaultSubject = "general" }: { defaultSubject?: ContactSubject }) {
-  const empty: ContactInput = { name: "", email: "", phone: "", subject: defaultSubject, message: "", website: "" };
+const empty: ContactInput = { name: "", email: "", phone: "", subject: "general", message: "", website: "" };
+
+export function ContactForm() {
   const [sent, setSent] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const {
@@ -20,7 +22,10 @@ export function ContactForm({ defaultSubject = "general" }: { defaultSubject?: C
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
+    setValue,
   } = useForm<ContactInput>({ resolver: zodResolver(contactSchema), defaultValues: empty });
+  // Links like "Contact us to partner" pass ?subject=partnership.
+  useQueryPrefill("subject", (value) => isContactSubject(value) && setValue("subject", value));
 
   async function onSubmit(values: ContactInput) {
     const result = await postJson("/api/contact", values);

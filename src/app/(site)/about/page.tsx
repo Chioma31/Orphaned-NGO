@@ -43,7 +43,7 @@ export default async function AboutPage() {
       text: about.vision,
       card: "bg-primary-dark text-white",
       heading: "text-white",
-      body: "text-white/90",
+      body: "text-white",
     },
     { title: en.about.mission, text: about.mission, card: "bg-navy", heading: "text-primary", body: "text-slate-300" },
     {

@@ -4,11 +4,11 @@
  */
 
 export const THEMATIC_AREAS = {
-  gbv: "Gender-based violence",
+  gbv: "Abuse & protection",
   education: "Education",
   health: "Health",
-  "economic-empowerment": "Economic empowerment",
-  "crisis-response": "Crisis response",
+  "economic-empowerment": "Livelihoods",
+  "crisis-response": "Displacement & relief",
   advocacy: "Advocacy & rights",
 } as const;
 

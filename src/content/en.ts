@@ -60,11 +60,11 @@ export const en = {
     unavailable: "Online donations are not available yet. Please contact us to give another way.",
     genericError: "We could not start the payment. Please try again.",
     pageEyebrow: "Support Our Work",
-    pageSubtitle: "Your gift protects, educates and empowers women and children.",
+    pageSubtitle: "Your gift gives orphans, displaced families and abuse survivors safety, care and a future.",
     thankYou: {
       eyebrow: "Thank You",
       title: "Your Donation Was Received",
-      text: "Thank you for standing with women and children. A receipt has been sent to your email.",
+      text: "Thank you for standing with orphans, displaced families and survivors. A receipt has been sent to your email.",
       pending: "We are confirming your payment with the bank. Your receipt will arrive by email as soon as it clears.",
       amount: "Amount",
       reference: "Reference",
@@ -118,7 +118,7 @@ export const en = {
       eyebrow: "Voices of Change",
       title: "Our Advocacy",
       intro:
-        "We speak up with and for women and children, so that laws, services and community norms protect their rights.",
+        "We speak up for orphaned, displaced and abused people, so that laws, services and communities protect them.",
     },
     projects: {
       eyebrow: "Our Impact",
@@ -135,7 +135,7 @@ export const en = {
       title: "Our Partners",
       subtitle: "Global Partners & Collaborators",
       ctaTitle: "Interested in partnering with us?",
-      ctaText: "Let's talk about how we can work together for women and children.",
+      ctaText: "Let's talk about how we can work together for orphans, displaced families and survivors.",
       cta: "Contact Us to Partner",
     },
     office: {
@@ -148,7 +148,7 @@ export const en = {
     involved: {
       eyebrow: "Get Involved",
       title: "Join Us in Making a Difference",
-      subtitle: "Give, volunteer or partner with us to protect and empower women and children.",
+      subtitle: "Give, volunteer or partner with us to care for the orphaned, displaced and abused.",
       cta: "Get Involved",
     },
   },
@@ -166,7 +166,7 @@ export const en = {
   impact: {
     eyebrow: "Our Journey & Reach",
     title: "Our Impact",
-    subtitle: "How we stand with women and children, and the change we work for together.",
+    subtitle: "How we care for the orphaned, displaced and abused, and the change we work for.",
     statsLabel: "Our impact in numbers",
     advocacyFocus: "Advocacy Focus",
     coreObjective: "Core Objective",
@@ -257,6 +257,12 @@ export const en = {
     privacyTitle: "Privacy Policy",
     termsTitle: "Terms of Use",
     eyebrow: "Legal",
+  },
+  analytics: {
+    label: "Cookie notice",
+    text: "We use cookies to understand how visitors use this site, so we can improve it. No advertising, no selling of data.",
+    accept: "Accept",
+    decline: "Decline",
   },
   errors: {
     notFoundEyebrow: "Error 404",

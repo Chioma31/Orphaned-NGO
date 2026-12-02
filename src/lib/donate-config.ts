@@ -11,6 +11,7 @@ export async function getDonateConfig(): Promise<DonateConfig> {
     testMode: env.PAYMENTS_MODE === "test",
     causes: causes.map(({ id, title }) => ({ id, title })),
     presets: settings.donations?.presetAmounts?.map((preset) => preset.amount) ?? [],
+    usdPresets: settings.donations?.usdPresetAmounts?.map((preset) => preset.amount) ?? [],
     minAmount: settings.donations?.minAmount ?? 100,
     usdEnabled: Boolean(settings.donations?.usdEnabled),
   };

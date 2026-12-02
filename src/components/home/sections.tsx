@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { AdvocacyPosterCard } from "@/components/cards/AdvocacyCards";
 import { BlogCard } from "@/components/cards/BlogCard";
 import { ProjectCard } from "@/components/cards/ProjectCard";
@@ -120,7 +121,7 @@ export async function CoreValues() {
                     <span>
                       <span className="block font-serif font-bold">{item.title}</span>
                       {item.description ? (
-                        <span className="mt-1 block text-sm text-white/85">{item.description}</span>
+                        <span className="mt-1 block text-sm text-white">{item.description}</span>
                       ) : null}
                     </span>
                   </li>
@@ -354,6 +355,18 @@ export async function PartnerMarquee() {
 }
 
 // S11 ────────────────────────────────────────────────────────────────────────
+function OfficeRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-4">
+      <IconTile tone="translucent">{icon}</IconTile>
+      <div>
+        <p className="text-xs font-semibold tracking-wider uppercase">{label}</p>
+        <div className="mt-1">{children}</div>
+      </div>
+    </li>
+  );
+}
+
 export async function HeadOffice() {
   const [settings, locations] = await Promise.all([getSettings(), getList("locations")]);
   return (
@@ -361,33 +374,17 @@ export async function HeadOffice() {
       <div className="grid items-center gap-10 rounded-[2rem] bg-primary-dark p-8 text-white shadow-2xl shadow-primary-dark/30 sm:p-12 lg:grid-cols-[1fr_auto]">
         <div>
           <h2 className="font-serif text-2xl font-black uppercase sm:text-3xl">{en.home.office.title}</h2>
-          <p className="mt-3 max-w-xl text-white/90">{en.home.office.text}</p>
-          <dl className="mt-8 space-y-5">
-            <div className="flex items-start gap-4">
-              <IconTile tone="translucent">
-                <MapPin aria-hidden="true" />
-              </IconTile>
-              <div>
-                <dt className="text-xs font-semibold tracking-wider text-white/80 uppercase">
-                  {en.home.office.address}
-                </dt>
-                <dd className="mt-1 whitespace-pre-line">{settings.address}</dd>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <IconTile tone="translucent">
-                <Phone aria-hidden="true" />
-              </IconTile>
-              <div>
-                <dt className="text-xs font-semibold tracking-wider text-white/80 uppercase">{en.home.office.phone}</dt>
-                <dd className="mt-1 text-2xl font-bold">
-                  <a href={telHref(settings.phone)} className="hover:underline">
-                    {settings.phone}
-                  </a>
-                </dd>
-              </div>
-            </div>
-          </dl>
+          <p className="mt-3 max-w-xl text-white">{en.home.office.text}</p>
+          <ul className="mt-8 space-y-5">
+            <OfficeRow icon={<MapPin aria-hidden="true" />} label={en.home.office.address}>
+              <address className="whitespace-pre-line not-italic">{settings.address}</address>
+            </OfficeRow>
+            <OfficeRow icon={<Phone aria-hidden="true" />} label={en.home.office.phone}>
+              <a href={telHref(settings.phone)} className="text-2xl font-bold hover:underline">
+                {settings.phone}
+              </a>
+            </OfficeRow>
+          </ul>
         </div>
         {locations.length > 0 ? (
           <Button href="/contact#locations" variant="white">

@@ -18,7 +18,7 @@ export function PageHero({ eyebrow, title, subtitle, variant = "light" }: PageHe
   return (
     <section className="bg-primary-dark text-white">
       <Container className="flex min-h-56 flex-col items-center justify-center py-16 text-center lg:min-h-[290px]">
-        {eyebrow ? <Eyebrow className="mb-4 text-white/80">{eyebrow}</Eyebrow> : null}
+        {eyebrow ? <Eyebrow className="mb-4 text-white">{eyebrow}</Eyebrow> : null}
         <h1
           className={cn(
             "font-serif text-4xl lg:text-5xl",
@@ -28,7 +28,7 @@ export function PageHero({ eyebrow, title, subtitle, variant = "light" }: PageHe
           {title}
         </h1>
         {bold ? <AccentBar center className="mt-6" /> : null}
-        {subtitle ? <p className="mt-4 max-w-xl text-sm text-white/80">{subtitle}</p> : null}
+        {subtitle ? <p className="mt-4 max-w-xl text-sm text-white">{subtitle}</p> : null}
       </Container>
     </section>
   );

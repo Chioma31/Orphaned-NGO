@@ -124,6 +124,13 @@ export const Settings: GlobalConfig = {
                   fields: [{ name: "amount", type: "number", required: true, min: 1 }],
                 },
                 {
+                  name: "usdPresetAmounts",
+                  label: "Preset amounts ($)",
+                  type: "array",
+                  maxRows: 6,
+                  fields: [{ name: "amount", type: "number", required: true, min: 1 }],
+                },
+                {
                   name: "minAmount",
                   label: "Minimum amount (₦)",
                   type: "number",
@@ -133,9 +140,9 @@ export const Settings: GlobalConfig = {
                 },
                 {
                   name: "usdEnabled",
-                  label: "Accept USD donations",
+                  label: "Accept USD donations (default currency when on)",
                   type: "checkbox",
-                  defaultValue: false,
+                  defaultValue: true,
                 },
               ],
             },

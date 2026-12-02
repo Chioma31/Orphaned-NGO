@@ -16,7 +16,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/projects" },
 };
 
-type SearchParams = PageProps<"/projects">["searchParams"];
+/**
+ * Results read ?page= and the filters inside Suspense (Cache Components
+ * requires it). The fallback is the same component without query params: the
+ * default first page of cards, so the prerendered HTML already shows real
+ * projects. The filter form appears only in the final render, so there is
+ * never a second copy for a visitor to change while the page streams.
+ */
+type SearchParams = PageProps<"/projects">["searchParams"] | undefined;
 
 /** Labelled dropdown whose first option ("All") clears the filter. */
 function FilterSelect({
@@ -89,17 +96,18 @@ async function Filters({ status, area, location }: { status?: string; area?: str
   );
 }
 
-async function ProjectResults({ searchParams }: { searchParams: SearchParams }) {
-  const params = await searchParams;
+async function ProjectResults({ searchParams }: { searchParams?: SearchParams }) {
+  const params = (await searchParams) ?? {};
   const page = parsePage(params.page);
   const status = firstParam(params.status);
   const area = firstParam(params.area);
   const location = firstParam(params.location);
   const result = await getProjects({ page, status, area, location });
+  const isFallback = searchParams === undefined;
 
   return (
     <>
-      <Filters status={status} area={area} location={location} />
+      {isFallback ? null : <Filters status={status} area={area} location={location} />}
       {result.docs.length === 0 ? (
         <p className="rounded-2xl bg-white p-10 text-center">{en.projects.empty}</p>
       ) : (
@@ -120,23 +128,13 @@ async function ProjectResults({ searchParams }: { searchParams: SearchParams }) 
   );
 }
 
-function ResultsSkeleton() {
-  return (
-    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-      {Array.from({ length: 6 }, (_, i) => (
-        <li key={i} className="h-96 animate-pulse rounded-2xl bg-white" />
-      ))}
-    </ul>
-  );
-}
-
 export default function ProjectsPage({ searchParams }: PageProps<"/projects">) {
   return (
     <>
       <PageHero eyebrow={en.projects.eyebrow} title={en.projects.title} subtitle={en.projects.subtitle} />
       <div className="bg-lavender py-16 lg:py-24">
         <Container>
-          <Suspense fallback={<ResultsSkeleton />}>
+          <Suspense fallback={<ProjectResults />}>
             <ProjectResults searchParams={searchParams} />
           </Suspense>
         </Container>

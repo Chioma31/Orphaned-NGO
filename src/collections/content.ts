@@ -255,7 +255,7 @@ export const ImpactStats = contentCollection({
   labels: { singular: "Impact stat", plural: "Impact stats" },
   admin: { description: "Animated counters on the Our Impact page." },
   fields: [
-    { name: "label", type: "text", required: true, admin: { description: 'e.g. "women reached"' } },
+    { name: "label", type: "text", required: true, admin: { description: 'e.g. "children cared for"' } },
     { name: "value", type: "number", required: true, min: 0 },
     { name: "suffix", type: "text", admin: { description: 'Optional, e.g. "+" or "%".' } },
     sortOrderField,

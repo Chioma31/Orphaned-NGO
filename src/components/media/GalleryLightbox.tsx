@@ -1,12 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useState } from "react";
-import Lightbox from "yet-another-react-lightbox";
-import Captions from "yet-another-react-lightbox/plugins/captions";
-import "yet-another-react-lightbox/plugins/captions.css";
-import "yet-another-react-lightbox/styles.css";
 import { cn } from "@/lib/utils";
+
+const LightboxViewer = dynamic(() => import("./LightboxViewer"));
 
 export interface GalleryItem {
   /** Thumbnail shown in the grid. */
@@ -49,7 +48,8 @@ export function GalleryLightbox({ items, layout = "grid" }: { items: GalleryItem
                 src={item.thumb.src}
                 width={item.thumb.width}
                 height={item.thumb.height}
-                alt={item.alt}
+                // The caption already names the button; repeating it as alt text would be read twice.
+                alt={item.caption ? "" : item.alt}
                 sizes={layout === "grid" ? "(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
                 className={cn(
                   "w-full transition-transform duration-500 group-hover:scale-105",
@@ -66,19 +66,7 @@ export function GalleryLightbox({ items, layout = "grid" }: { items: GalleryItem
         ))}
       </ul>
 
-      <Lightbox
-        open={index >= 0}
-        index={Math.max(index, 0)}
-        close={() => setIndex(-1)}
-        plugins={[Captions]}
-        slides={items.map((item) => ({
-          src: item.full.src,
-          width: item.full.width,
-          height: item.full.height,
-          alt: item.alt,
-          description: item.caption ?? undefined,
-        }))}
-      />
+      {index >= 0 ? <LightboxViewer items={items} index={index} onClose={() => setIndex(-1)} /> : null}
     </>
   );
 }

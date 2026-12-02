@@ -1,6 +1,7 @@
 import { Inter, Merriweather } from "next/font/google";
 import type { ReactNode } from "react";
 import { DonateModal } from "@/components/donate/DonateModal";
+import { Analytics } from "@/components/analytics/Analytics";
 import { en } from "@/content/en";
 import { getDonateConfig } from "@/lib/donate-config";
 import { Footer } from "./Footer";
@@ -13,9 +14,9 @@ const merriweather = Merriweather({
   display: "swap",
 });
 
+// Normal style only: the few italic labels use the browser-slanted face, saving a 50KB font download.
 const inter = Inter({
   subsets: ["latin"],
-  style: ["normal", "italic"],
   variable: "--font-inter",
   display: "swap",
 });
@@ -38,6 +39,7 @@ export async function SiteDocument({ children }: { children: ReactNode }) {
         </main>
         <Footer />
         <DonateModal config={donateConfig} />
+        <Analytics />
       </body>
     </html>
   );

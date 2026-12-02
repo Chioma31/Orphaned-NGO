@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
+import { securityHeaders } from "./src/lib/security-headers";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -10,8 +11,14 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
     // 404 page for unmatched URLs when there are several root layouts (site + admin).
     globalNotFound: true,
+    // Tailwind CSS is small; inlining it removes a render-blocking request for first-time visitors.
+    inlineCss: true,
   },
   cacheComponents: true,
+  poweredByHeader: false,
+  async headers() {
+    return securityHeaders(process.env.NEXT_PUBLIC_SITE_URL ?? "", process.env.NODE_ENV === "development");
+  },
   partialPrefetching: true,
   images: {
     // Images uploaded through the Payload media collection.

@@ -54,9 +54,9 @@ export function Carousel({
   return (
     <div role="region" aria-roledescription="carousel" aria-label={label} className={cn("relative", className)}>
       <div ref={viewportRef} className="overflow-hidden">
-        <ul className="-ml-4 flex touch-pan-y">
+        <div className="-ml-4 flex touch-pan-y">
           {slides.map((slide, i) => (
-            <li
+            <div
               key={i}
               role="group"
               aria-roledescription="slide"
@@ -64,9 +64,9 @@ export function Carousel({
               className={cn("min-w-0 shrink-0 grow-0 pl-4", slideClassName)}
             >
               {slide}
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
 
       {counter && slides.length > 1 ? (

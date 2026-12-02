@@ -14,27 +14,27 @@ export interface SocialLink {
 }
 
 export const site = {
-  name: "Hope Rising Foundation for Women and Children",
-  shortName: "HRF",
+  name: "Love Without Bias",
+  shortName: "LWB",
   wordmark: {
-    line1: "Hope Rising Foundation for Women",
-    line2: "and Children",
+    line1: "Love Without",
+    line2: "Bias",
   },
-  tagline: "Restoring Hope, Building Futures",
+  tagline: "Care for Every Child, Shelter for Every Survivor",
   /** The tagline split across the two lines of the home hero heading. */
-  taglineLines: ["Restoring Hope,", "Building Futures."],
+  taglineLines: ["Love Without Bias.", "Hope Without Limits."],
   heroSubtitle:
-    "We stand with women, children and less-privileged families across Nigeria through protection, education, health care and economic empowerment.",
+    "We care for orphaned children, displaced families and survivors of abuse: safe shelter, healing, education and a fresh start, for everyone, without bias.",
   footerDescription:
-    "A non-profit organisation working alongside communities to protect the rights, health and dignity of women, children and vulnerable families.",
+    "A non-profit caring for orphaned, displaced and abused people with shelter, healing, education and love, without bias.",
   foundedYear: 2015,
   country: "Nigeria",
   address: "12 Demo Close, Wuse II, Abuja, FCT, Nigeria",
-  email: "info@hoperising.example.org",
+  email: "info@lovewithoutbias.example.org",
   phone: "+234 800 000 0000",
   /** Digits only, for tel: links. */
   phoneHref: "+2348000000000",
-  domain: "hoperising.example.org",
+  domain: "lovewithoutbias.example.org",
   officeHours: [
     { days: "Monday – Friday", hours: "9:00 – 17:00" },
     { days: "Saturday", hours: "10:00 – 14:00" },

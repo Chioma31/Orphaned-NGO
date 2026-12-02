@@ -24,7 +24,7 @@ export function Section({
   ...props
 }: ComponentProps<"section"> & { tone?: SectionTone }) {
   return (
-    <section className={cn("py-16 lg:py-24", sectionTones[tone], className)} {...props}>
+    <section data-reveal="" className={cn("py-16 lg:py-24", sectionTones[tone], className)} {...props}>
       <Container>{children}</Container>
     </section>
   );

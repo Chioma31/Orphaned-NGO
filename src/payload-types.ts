@@ -505,7 +505,7 @@ export interface Partner {
 export interface ImpactStat {
   id: number;
   /**
-   * e.g. "women reached"
+   * e.g. "children cared for"
    */
   label: string;
   value: number;
@@ -1287,6 +1287,12 @@ export interface Setting {
           id?: string | null;
         }[]
       | null;
+    usdPresetAmounts?:
+      | {
+          amount: number;
+          id?: string | null;
+        }[]
+      | null;
     minAmount: number;
     usdEnabled?: boolean | null;
   };
@@ -1410,6 +1416,12 @@ export interface SettingsSelect<T extends boolean = true> {
     | T
     | {
         presetAmounts?:
+          | T
+          | {
+              amount?: T;
+              id?: T;
+            };
+        usdPresetAmounts?:
           | T
           | {
               amount?: T;

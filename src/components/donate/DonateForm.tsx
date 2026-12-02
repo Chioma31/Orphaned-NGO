@@ -12,6 +12,7 @@ import { postJson } from "@/lib/fetch";
 import { feeToCover, formatMoney, toMinor, type Currency } from "@/lib/payments/money";
 import { cn } from "@/lib/utils";
 import { donationSchema, minimumAmount, type DonationInput } from "@/lib/validation/donation";
+import { useQueryPrefill } from "@/components/forms/useQueryPrefill";
 import { AmountPicker } from "./AmountPicker";
 import { openPaystackPopup } from "./paystack-popup";
 import type { DonateConfig, DonatePrefill } from "./types";
@@ -62,8 +63,19 @@ function Checkbox({ children, ...props }: React.InputHTMLAttributes<HTMLInputEle
   );
 }
 
-/** The donation form, used in the modal and on /donate. */
-export function DonateForm({ config, prefill = {} }: { config: DonateConfig; prefill?: DonatePrefill }) {
+/**
+ * The donation form, used in the modal and on /donate. On /donate,
+ * `causeFromQuery` pre-selects ?cause=<project id> (e.g. a shared link).
+ */
+export function DonateForm({
+  config,
+  prefill = {},
+  causeFromQuery = false,
+}: {
+  config: DonateConfig;
+  prefill?: DonatePrefill;
+  causeFromQuery?: boolean;
+}) {
   const [serverError, setServerError] = useState<string | null>(null);
   // True once the payment window is opening: the page is about to navigate away.
   const [redirecting, setRedirecting] = useState(false);
@@ -78,7 +90,8 @@ export function DonateForm({ config, prefill = {} }: { config: DonateConfig; pre
     defaultValues: {
       type: prefill.type ?? "one_time",
       causeId: prefill.causeId ?? null,
-      currency: prefill.currency ?? "NGN",
+      // Most donors give in dollars, so USD is the default whenever it is enabled.
+      currency: prefill.currency ?? (config.usdEnabled ? "USD" : "NGN"),
       amount: prefill.amount,
       name: "",
       email: "",
@@ -86,6 +99,10 @@ export function DonateForm({ config, prefill = {} }: { config: DonateConfig; pre
       anonymous: false,
       coverFee: false,
     },
+  });
+  useQueryPrefill("cause", (value) => {
+    const id = Number(value);
+    if (causeFromQuery && config.causes.some((cause) => cause.id === id)) setValue("causeId", id);
   });
   const [type, currency, amount, coverFee] = useWatch({ control, name: ["type", "currency", "amount", "coverFee"] });
 
@@ -186,8 +203,8 @@ export function DonateForm({ config, prefill = {} }: { config: DonateConfig; pre
               label={t.currency}
               value={currency}
               options={[
-                ["NGN", "₦ NGN"],
                 ["USD", "$ USD"],
+                ["NGN", "₦ NGN"],
               ]}
               onChange={(value) => setValue("currency", value)}
             />
@@ -195,7 +212,7 @@ export function DonateForm({ config, prefill = {} }: { config: DonateConfig; pre
 
           <AmountPicker
             currency={currency}
-            presets={currency === "NGN" ? config.presets : []}
+            presets={currency === "NGN" ? config.presets : config.usdPresets}
             minimum={minimumAmount(currency, config.minAmount)}
             value={amount}
             error={errors.amount?.message}

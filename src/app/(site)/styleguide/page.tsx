@@ -22,12 +22,12 @@ export const metadata: Metadata = {
 
 const colours = [
   { token: "primary", hex: "#59BFCB", swatch: "bg-primary" },
-  { token: "primary-dark", hex: "#3A7E86", swatch: "bg-primary-dark" },
+  { token: "primary-dark", hex: "#33737A", swatch: "bg-primary-dark" },
   { token: "heading-teal", hex: "#264A50", swatch: "bg-heading-teal" },
   { token: "navy", hex: "#0F172A", swatch: "bg-navy" },
   { token: "ink", hex: "#1E293B", swatch: "bg-ink" },
   { token: "slate", hex: "#334155", swatch: "bg-slate" },
-  { token: "muted", hex: "#64748B", swatch: "bg-muted" },
+  { token: "muted", hex: "#5F6B80", swatch: "bg-muted" },
   { token: "border", hex: "#E5E7EB", swatch: "bg-border" },
   { token: "soft", hex: "#F8FAFC", swatch: "bg-soft" },
   { token: "mint", hex: "#EDF8F9", swatch: "bg-mint" },

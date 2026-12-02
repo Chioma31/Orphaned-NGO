@@ -43,3 +43,7 @@ next-env.d.ts
 
 # Payload uploads (local development)
 /media
+
+# Playwright
+/test-results/
+/playwright-report/

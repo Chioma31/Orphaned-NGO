@@ -8,12 +8,12 @@
  */
 @theme {
   --color-primary: #59bfcb;
-  --color-primary-dark: #3a7e86;
+  --color-primary-dark: #33737a;
   --color-heading-teal: #264a50;
   --color-navy: #0f172a;
   --color-ink: #1e293b;
   --color-slate: #334155;
-  --color-muted: #64748b;
+  --color-muted: #5f6b80;
   --color-border: #e5e7eb;
   --color-soft: #f8fafc;
   --color-mint: #edf8f9;
@@ -52,6 +52,17 @@
 @theme inline {
   --font-serif: var(--font-merriweather), ui-serif, Georgia, serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Scroll fade-up for sections: pure CSS (no JavaScript); browsers without scroll timelines show sections as normal. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-reveal] {
+      animation: fade-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 20%;
+    }
+  }
 }
 
 @layer base {

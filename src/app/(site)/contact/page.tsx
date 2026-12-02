@@ -1,6 +1,6 @@
 import { Clock, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import type { Metadata } from "next";
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { PageHero } from "@/components/layout/PageHero";
 import { Chip, Container, IconTile, Section } from "@/components/ui/primitives";
@@ -8,20 +8,13 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { en } from "@/content/en";
 import { getList, getSettings } from "@/lib/data";
-import { firstParam, telHref } from "@/lib/format";
-import { isContactSubject } from "@/lib/validation/contact";
+import { telHref } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: en.contact.title,
   description: en.contact.subtitle,
   alternates: { canonical: "/contact" },
 };
-
-/** Reads ?subject= so links like "Contact us to partner" pre-select the subject. */
-async function ContactFormWithSubject({ searchParams }: { searchParams: PageProps<"/contact">["searchParams"] }) {
-  const subject = firstParam((await searchParams).subject);
-  return <ContactForm defaultSubject={isContactSubject(subject) ? subject : "general"} />;
-}
 
 function InfoRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
@@ -35,7 +28,7 @@ function InfoRow({ icon, label, children }: { icon: ReactNode; label: string; ch
   );
 }
 
-export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
+export default async function ContactPage() {
   const [settings, locations] = await Promise.all([getSettings(), getList("locations")]);
 
   return (
@@ -46,9 +39,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
         <div className="grid gap-12 lg:grid-cols-[3fr_2fr]">
           <div className="rounded-3xl border border-border bg-white p-6 shadow-sm sm:p-10">
             <h2 className="mb-8 font-serif text-2xl font-bold text-ink">{en.contact.formTitle}</h2>
-            <Suspense fallback={<ContactForm />}>
-              <ContactFormWithSubject searchParams={searchParams} />
-            </Suspense>
+            <ContactForm />
           </div>
 
           <div>
@@ -108,7 +99,10 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
                   </div>
                   <address className="mt-3 text-sm whitespace-pre-line not-italic">{location.address}</address>
                   {location.phone ? (
-                    <a href={telHref(location.phone)} className="mt-2 text-sm font-semibold text-slate hover:underline">
+                    <a
+                      href={telHref(location.phone)}
+                      className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-slate hover:underline"
+                    >
                       {location.phone}
                     </a>
                   ) : null}

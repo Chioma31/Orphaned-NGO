@@ -4,10 +4,10 @@
  */
 export const brand = {
   primary: "#59BFCB",
-  primaryDark: "#3A7E86",
+  primaryDark: "#33737A",
   navy: "#0F172A",
   ink: "#1E293B",
-  muted: "#64748B",
+  muted: "#5F6B80",
   border: "#E5E7EB",
   soft: "#F8FAFC",
 } as const;

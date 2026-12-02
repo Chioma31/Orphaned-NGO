@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Zod would otherwise probe `new Function` for speed, which our Content Security Policy blocks.
+z.config({ jitless: true });
+
 /** Field rules shared by every public form. */
 
 export const personName = z.string().trim().min(2, "Please enter your full name.").max(120);

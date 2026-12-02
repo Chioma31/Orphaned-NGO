@@ -1,23 +1,28 @@
 "use client";
 
 import { Share2 } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { SocialIcon } from "@/components/ui/SocialLinks";
 import { en } from "@/content/en";
 import { cn } from "@/lib/utils";
-
-const canNativeShare = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
-const noop = () => () => {};
 
 const pill =
   "inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2 text-xs font-bold tracking-wider text-white uppercase transition hover:-translate-y-px hover:brightness-110";
 
 /** Facebook, X and WhatsApp share links; Instagram copies the link (it has no web share URL). */
 export function ShareButtons({ url, title }: { url: string; title: string }) {
-  const nativeShare = useSyncExternalStore(noop, canNativeShare, () => false);
   const [copied, setCopied] = useState(false);
   const encodedUrl = encodeURIComponent(url);
   const encodedText = encodeURIComponent(title);
+
+  // Phones: the native share sheet when available, otherwise copy the link.
+  async function share() {
+    if (typeof navigator.share === "function") {
+      await navigator.share({ title, url }).catch(() => undefined);
+      return;
+    }
+    await copyLink();
+  }
 
   async function copyLink() {
     try {
@@ -32,23 +37,17 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
   return (
     <div>
       <ul className="flex flex-wrap gap-3">
-        {nativeShare ? (
-          <li className="sm:hidden">
-            <button
-              type="button"
-              onClick={() => navigator.share({ title, url }).catch(() => undefined)}
-              className={cn(pill, "bg-primary-dark")}
-            >
-              <Share2 aria-hidden="true" className="size-4" /> {en.blog.shareNative}
-            </button>
-          </li>
-        ) : null}
+        <li className="sm:hidden">
+          <button type="button" onClick={share} className={cn(pill, "bg-primary-dark")}>
+            <Share2 aria-hidden="true" className="size-4" /> {en.blog.shareNative}
+          </button>
+        </li>
         <li>
           <a
             href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(pill, "bg-[#1877F2]")}
+            className={cn(pill, "bg-[#166FE5]")}
           >
             <SocialIcon network="facebook" /> Facebook
           </a>
