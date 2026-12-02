@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/*
+ * Brand tokens (spec section 2.1). Use these via Tailwind classes such as
+ * bg-primary, text-ink, border-border, bg-soft. Never hard-code hex values
+ * in components.
+ */
+@theme {
+  --color-primary: #59bfcb;
+  --color-primary-dark: #3a7e86;
+  --color-heading-teal: #264a50;
+  --color-navy: #0f172a;
+  --color-ink: #1e293b;
+  --color-slate: #334155;
+  --color-muted: #64748b;
+  --color-border: #e5e7eb;
+  --color-soft: #f8fafc;
+  --color-mint: #edf8f9;
+  --color-lavender: #f4f2f8;
+
+  --tracking-eyebrow: 0.35em;
+  --tracking-nav: 0.12em;
+  --tracking-button: 0.1em;
+  --tracking-legal: 0.4em;
+}
+
+/* Font variables come from next/font in the root layout. */
+@theme inline {
+  --font-serif: var(--font-merriweather), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white font-sans text-base leading-[1.7] text-muted antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
