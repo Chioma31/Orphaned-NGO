@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { s3Storage } from "@payloadcms/storage-s3";
 import { buildConfig } from "payload";
 import sharp from "sharp";
 import {
@@ -71,8 +72,24 @@ export default buildConfig({
   secret: env.PAYLOAD_SECRET,
   db: postgresAdapter({
     pool: { connectionString: env.DATABASE_URL },
+    // Dev auto-syncs the schema; production runs committed migrations (`pnpm migrate`).
+    push: process.env.NODE_ENV !== "production",
+    migrationDir: path.resolve(dirname, "migrations"),
   }),
   sharp,
+  plugins: env.S3_BUCKET
+    ? [
+        s3Storage({
+          collections: { media: true },
+          bucket: env.S3_BUCKET,
+          config: {
+            endpoint: env.S3_ENDPOINT,
+            region: env.S3_REGION,
+            credentials: { accessKeyId: env.S3_ACCESS_KEY_ID ?? "", secretAccessKey: env.S3_SECRET_ACCESS_KEY ?? "" },
+          },
+        }),
+      ]
+    : [],
   email: emailAdapter(env),
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },

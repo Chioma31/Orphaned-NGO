@@ -52,6 +52,13 @@ const serverSchema = publicSchema.extend({
 
   // Protects /api/cron/* (Vercel Cron sends it as a Bearer token).
   CRON_SECRET: optional(z.string().min(16, "CRON_SECRET must be at least 16 characters")),
+
+  // Media storage: Cloudflare R2 (or any S3) when S3_BUCKET is set, otherwise the local ./media folder.
+  S3_BUCKET: optional(z.string()),
+  S3_ENDPOINT: optional(z.url()),
+  S3_ACCESS_KEY_ID: optional(z.string()),
+  S3_SECRET_ACCESS_KEY: optional(z.string()),
+  S3_REGION: z.string().default("auto"),
 });
 
 export type ServerEnv = z.infer<typeof serverSchema>;
