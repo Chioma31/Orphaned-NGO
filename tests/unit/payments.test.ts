@@ -1,9 +1,11 @@
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 import { toCsv } from "@/lib/csv";
 import { donationStats } from "@/lib/donation-stats";
 import { feeToCover, formatMoney, gatewayFee, toMajor, toMinor } from "@/lib/payments/money";
-import { isValidSignature } from "@/lib/payments/signature";
+import { isValidStripeSignature } from "@/lib/payments/stripe";
 import { verificationOutcome } from "@/lib/payments/verification";
 import { donationSchema } from "@/lib/validation/donation";
 
@@ -20,36 +22,47 @@ describe("money", () => {
     expect(formatMoney(13_960, "NGN")).toBe("₦139.60");
   });
 
-  it("applies Paystack NGN pricing: 1.5%, +₦100 from ₦2,500, capped at ₦2,000", () => {
-    expect(gatewayFee(100_000, "NGN")).toBe(1_500); // ₦1,000 → ₦15
-    expect(gatewayFee(250_000, "NGN")).toBe(13_750); // ₦2,500 → ₦37.50 + ₦100
-    expect(gatewayFee(50_000_000, "NGN")).toBe(200_000); // capped at ₦2,000
+  it("applies Stripe and PayPal pricing", () => {
+    expect(gatewayFee(10_000, "USD", "stripe")).toBe(320); // $100 → $2.90 + 30¢
+    expect(gatewayFee(10_000, "USD", "paypal")).toBe(398); // $100 → $3.49 + 49¢
   });
 
-  it.each([50_000, 100_000, 245_000, 250_000, 1_000_000, 20_000_000])(
-    "feeToCover(%i) leaves the organisation at least the full amount",
-    (amount) => {
-      const fee = feeToCover(amount, "NGN");
-      expect(amount + fee - gatewayFee(amount + fee, "NGN")).toBeGreaterThanOrEqual(amount);
-      // ...and is not more than a kobo over.
-      expect(amount + fee - 1 - gatewayFee(amount + fee - 1, "NGN")).toBeLessThan(amount);
+  it.each([
+    [100, "USD", "stripe"],
+    [2_500, "USD", "stripe"],
+    [10_000, "USD", "paypal"],
+    [250_000, "NGN", "stripe"],
+  ] as const)(
+    "feeToCover(%i %s via %s) leaves the organisation at least the full amount",
+    (amount, currency, gateway) => {
+      const fee = feeToCover(amount, currency, gateway);
+      expect(amount + fee - gatewayFee(amount + fee, currency, gateway)).toBeGreaterThanOrEqual(amount);
+      // ...and is not more than a cent over.
+      expect(amount + fee - 1 - gatewayFee(amount + fee - 1, currency, gateway)).toBeLessThan(amount);
     },
   );
 });
 
-describe("webhook signature", () => {
-  const secret = "sk_test_secret";
-  const body = JSON.stringify({ event: "charge.success", data: { reference: "DON-1" } });
-  const sign = (text: string) => createHmac("sha512", secret).update(text).digest("hex");
+describe("Stripe webhook signature", () => {
+  const secret = "whsec_test";
+  const body = JSON.stringify({
+    type: "checkout.session.completed",
+    data: { object: { client_reference_id: "DON-1" } },
+  });
+  const now = 1_800_000_000_000;
+  const t = now / 1000;
+  const sign = (text: string, time = t) =>
+    `t=${time},v1=${createHmac("sha256", secret).update(`${time}.${text}`).digest("hex")}`;
 
   it("accepts the correct signature", () => {
-    expect(isValidSignature(body, sign(body), secret)).toBe(true);
+    expect(isValidStripeSignature(body, sign(body), secret, now)).toBe(true);
   });
-  it("rejects a tampered body, a wrong or missing signature", () => {
-    expect(isValidSignature(body.replace("DON-1", "DON-2"), sign(body), secret)).toBe(false);
-    expect(isValidSignature(body, sign("other"), secret)).toBe(false);
-    expect(isValidSignature(body, "abc", secret)).toBe(false);
-    expect(isValidSignature(body, null, secret)).toBe(false);
+  it("rejects a tampered body, a wrong, stale or missing signature", () => {
+    expect(isValidStripeSignature(body.replace("DON-1", "DON-2"), sign(body), secret, now)).toBe(false);
+    expect(isValidStripeSignature(body, sign("other"), secret, now)).toBe(false);
+    expect(isValidStripeSignature(body, sign(body, t - 600), secret, now)).toBe(false);
+    expect(isValidStripeSignature(body, "t=1,v1=abc", secret, now)).toBe(false);
+    expect(isValidStripeSignature(body, null, secret, now)).toBe(false);
   });
 });
 
@@ -81,6 +94,7 @@ describe("donation validation", () => {
     amount: 500,
     anonymous: false,
     coverFee: true,
+    method: "stripe",
   };
   it("accepts a valid donation", () => {
     expect(schema.safeParse(valid).success).toBe(true);
@@ -93,6 +107,7 @@ describe("donation validation", () => {
   it("rejects unknown currencies and donation types", () => {
     expect(schema.safeParse({ ...valid, currency: "EUR" }).success).toBe(false);
     expect(schema.safeParse({ ...valid, type: "weekly" }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, method: "paystack" }).success).toBe(false);
   });
 });
 

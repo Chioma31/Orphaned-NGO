@@ -3,7 +3,7 @@ import { jsonError, readPost } from "@/lib/http";
 import { DonationError, startDonation } from "@/lib/services/donations";
 import { donationSchema } from "@/lib/validation/donation";
 
-/** POST /api/donations/initialize: record a pending donation and open a Paystack transaction. */
+/** POST /api/donations/initialize: record a pending donation and open a Stripe/PayPal checkout. */
 export async function POST(request: Request) {
   const settings = await getSettings();
   const result = await readPost(request, donationSchema(settings.donations?.minAmount ?? 100), {

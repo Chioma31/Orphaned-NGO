@@ -11,18 +11,19 @@ Both routes use the same environment variables. They are all listed in `.env.exa
 
 ## Environment variables
 
-| Variable                                                               | Required       | Notes                                                          |
-| ---------------------------------------------------------------------- | -------------- | -------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                                                 | yes            | e.g. `https://lovewithoutbias.org`, with no trailing slash     |
-| `DATABASE_URL`                                                         | yes            | Postgres connection string                                     |
-| `PAYLOAD_SECRET`                                                       | yes            | 32+ random characters (`openssl rand -hex 32`)                 |
-| `PAYMENTS_MODE`                                                        | yes            | `test` or `live`                                               |
-| `PAYSTACK_SECRET_KEY`                                                  | yes            | `sk_test_…` or `sk_live_…`; it must match `PAYMENTS_MODE`      |
-| `CRON_SECRET`                                                          | yes            | 16+ random characters                                          |
-| `EMAIL_FROM`, `EMAIL_FROM_NAME`                                        | yes            | The sender shown on receipts                                   |
-| `RESEND_API_KEY` _or_ `SMTP_*`                                         | yes            | Without one of these, emails are only logged                   |
-| `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Vercel: yes    | Image uploads (R2). Leave empty on a VPS to store them on disk |
-| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`                              | first run only | Creates the first Super Admin                                  |
+| Variable                                                               | Required       | Notes                                                                                   |
+| ---------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                                                 | yes            | e.g. `https://lovewithoutbias.org`, with no trailing slash                              |
+| `DATABASE_URL`                                                         | yes            | Postgres connection string                                                              |
+| `PAYLOAD_SECRET`                                                       | yes            | 32+ random characters (`openssl rand -hex 32`)                                          |
+| `PAYMENTS_MODE`                                                        | yes            | `test` or `live`                                                                        |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`                           | card payments  | `sk_test_…`/`sk_live_…` must match `PAYMENTS_MODE`; `whsec_…` from the webhook endpoint |
+| `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`        | PayPal         | Sandbox app in test mode, live app in live mode                                         |
+| `CRON_SECRET`                                                          | yes            | 16+ random characters                                                                   |
+| `EMAIL_FROM`, `EMAIL_FROM_NAME`                                        | yes            | The sender shown on receipts                                                            |
+| `RESEND_API_KEY` _or_ `SMTP_*`                                         | yes            | Without one of these, emails are only logged                                            |
+| `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Vercel: yes    | Image uploads (R2). Leave empty on a VPS to store them on disk                          |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`                              | first run only | Creates the first Super Admin                                                           |
 
 ## Database migrations
 
@@ -115,20 +116,22 @@ git pull && pnpm install --frozen-lockfile && pnpm migrate && pnpm build && pm2 
 
 ---
 
-## Paystack
+## Stripe and PayPal
 
-1. **Check that USD works.** Accepting USD depends on your business: in the Paystack dashboard, open _Settings → Preferences_ and request USD. International cards must also be enabled. Until USD is approved, turn off _Accept USD donations_ under _Admin → Site settings → Donations_.
-2. **Webhook:** under _Settings → API Keys & Webhooks_, set the Webhook URL to:
-   ```
-   https://<your-domain>/api/webhooks/paystack
-   ```
-   The webhook is signed with your secret key, so no separate webhook secret is needed.
-3. **Going live:**
-   1. Complete Paystack's business activation.
-   2. Copy the **live** secret key and set `PAYMENTS_MODE=live` and `PAYSTACK_SECRET_KEY=sk_live_…`.
-   3. Redeploy. The TEST MODE banner disappears.
-   4. Make a small real donation to confirm it works end to end: you should get the receipt email and see the donation in the admin.
-4. **Callback/redirect URL:** leave this empty in the Paystack dashboard. The site supplies it on each payment.
+Each method appears on the donate form only once its keys are set.
+
+**Stripe**
+
+1. Stripe dashboard → _Developers → Webhooks_ → add an endpoint: `https://<your-domain>/api/webhooks/stripe`, with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` and `invoice.paid`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
+2. Going live: activate your account, then set `PAYMENTS_MODE=live`, the live `STRIPE_SECRET_KEY=sk_live_…` and the live endpoint's `whsec_…`. Stripe has charity discounts: contact their support with your charity registration.
+
+**PayPal**
+
+1. developer.paypal.com → _Apps & Credentials_: create an app (Sandbox for test mode, Live for live mode), and copy the client ID and secret.
+2. In the app's _Webhooks_ section, add `https://<your-domain>/api/webhooks/paypal` with `Checkout order approved`, `Payment capture completed` and `Payment capture denied`. Copy the Webhook ID into `PAYPAL_WEBHOOK_ID`.
+3. Apply for PayPal's nonprofit rate with your charity registration.
+
+After switching to live keys, redeploy (the TEST MODE banner disappears) and make one small real donation to confirm the receipt email and the admin record.
 
 ---
 
@@ -147,7 +150,7 @@ git pull && pnpm install --frozen-lockfile && pnpm migrate && pnpm build && pm2 
 
 - [ ] Real content and photos are in place. `TODO-CONTENT.md` is empty.
 - [ ] The admin password has been changed, and staff accounts have the right roles.
-- [ ] Paystack is on live keys, the webhook URL is set, and a test donation got its receipt.
+- [ ] Stripe and PayPal are on live keys, both webhook URLs are set, and a test donation got its receipt.
 - [ ] Email sends from your domain: the SPF/DKIM records for Resend or SMTP are verified.
 - [ ] `NEXT_PUBLIC_SITE_URL` is the real domain. `/sitemap.xml` and `/robots.txt` load.
 - [ ] Analytics is switched on in _Site settings_, if you want it.

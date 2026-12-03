@@ -3,13 +3,13 @@ import { confirmDonation } from "@/lib/services/donations";
 
 /**
  * GET /api/donations/verify?reference=…
- * Where the Paystack popup (on success) and Paystack's redirect (callback_url)
- * send the donor. The server verifies with Paystack, then redirects to the
+ * Where Stripe and PayPal send the donor after paying. The server
+ * verifies with the gateway (PayPal: captures the payment), then redirects to the
  * thank-you or failed page.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const reference = url.searchParams.get("reference") ?? url.searchParams.get("trxref");
+  const reference = url.searchParams.get("reference");
   if (!reference) return NextResponse.redirect(new URL("/donate", url));
 
   const donation = await confirmDonation(reference).catch((error: unknown) => {

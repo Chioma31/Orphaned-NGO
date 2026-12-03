@@ -279,12 +279,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"type" "enum_donations_type" DEFAULT 'one_time' NOT NULL,
   	"cause_id" integer,
   	"anonymous" boolean DEFAULT false,
-  	"payment_gateway" varchar DEFAULT 'paystack',
+  	"payment_gateway" varchar,
+  	"payment_provider_ref" varchar,
   	"payment_channel" varchar,
   	"payment_paid_at" timestamp(3) with time zone,
   	"payment_card_brand" varchar,
   	"payment_card_last4" varchar,
-  	"payment_plan_code" varchar,
   	"payment_subscription_code" varchar,
   	"payment_gateway_response" jsonb,
   	"receipt_sent_at" timestamp(3) with time zone,
@@ -621,7 +621,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "donations_status_idx" ON "donations" USING btree ("status");
   CREATE INDEX "donations_email_idx" ON "donations" USING btree ("email");
   CREATE INDEX "donations_cause_idx" ON "donations" USING btree ("cause_id");
-  CREATE INDEX "donations_payment_payment_plan_code_idx" ON "donations" USING btree ("payment_plan_code");
+  CREATE INDEX "donations_payment_payment_provider_ref_idx" ON "donations" USING btree ("payment_provider_ref");
   CREATE INDEX "donations_payment_payment_subscription_code_idx" ON "donations" USING btree ("payment_subscription_code");
   CREATE INDEX "donations_updated_at_idx" ON "donations" USING btree ("updated_at");
   CREATE INDEX "donations_created_at_idx" ON "donations" USING btree ("created_at");

@@ -3,23 +3,23 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Lock } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { ariaFor, Field, FormError, inputClass, labelClass, SubmitButton } from "@/components/forms/fields";
 import { AccentBar } from "@/components/ui/primitives";
 import { en } from "@/content/en";
 import { postJson } from "@/lib/fetch";
+import type { GatewayName } from "@/lib/payments/gateway";
 import { feeToCover, formatMoney, toMinor, type Currency } from "@/lib/payments/money";
 import { cn } from "@/lib/utils";
 import { donationSchema, minimumAmount, type DonationInput } from "@/lib/validation/donation";
 import { useQueryPrefill } from "@/components/forms/useQueryPrefill";
 import { AmountPicker } from "./AmountPicker";
-import { openPaystackPopup } from "./paystack-popup";
 import type { DonateConfig, DonatePrefill } from "./types";
 
 const t = en.donate;
 
-/** Two-option toggle (donation type, currency). */
+/** Two-option toggle (donation type, currency, payment method). */
 function Segmented<V extends string>({
   label,
   value,
@@ -98,30 +98,40 @@ export function DonateForm({
       phone: "",
       anonymous: false,
       coverFee: false,
+      method: config.methods[0]?.name ?? "stripe",
     },
   });
   useQueryPrefill("cause", (value) => {
     const id = Number(value);
     if (causeFromQuery && config.causes.some((cause) => cause.id === id)) setValue("causeId", id);
   });
-  const [type, currency, amount, coverFee] = useWatch({ control, name: ["type", "currency", "amount", "coverFee"] });
+  const [type, currency, amount, coverFee, method] = useWatch({
+    control,
+    name: ["type", "currency", "amount", "coverFee", "method"],
+  });
+
+  // Only offer methods that can take this currency and donation type (PayPal: one-time USD).
+  const methods = config.methods.filter(
+    (option) => option.currencies.includes(currency) && (type === "one_time" || option.supportsMonthly),
+  );
+  const methodAllowed = methods.some((option) => option.name === method);
+  useEffect(() => {
+    if (!methodAllowed && methods[0]) setValue("method", methods[0].name);
+  }, [methodAllowed, methods, setValue]);
 
   async function onSubmit(values: DonationInput) {
     setServerError(null);
-    const result = await postJson<{ accessCode: string; authorizationUrl: string; reference: string }>(
-      "/api/donations/initialize",
-      values,
-    );
+    const result = await postJson<{ redirectUrl: string; reference: string }>("/api/donations/initialize", values);
     if (!result.ok) {
       setServerError(result.error ?? t.genericError);
       return;
     }
     setRedirecting(true);
-    await openPaystackPopup(result);
+    window.location.assign(result.redirectUrl);
   }
 
   const minor = Number.isFinite(amount) && amount > 0 ? toMinor(amount) : 0;
-  const fee = coverFee && minor ? feeToCover(minor, currency) : 0;
+  const fee = coverFee && minor ? feeToCover(minor, currency, method) : 0;
   const busy = isSubmitting || redirecting;
 
   return (
@@ -137,7 +147,7 @@ export function DonateForm({
         <Lock aria-hidden="true" className="size-3.5" /> {t.secure}
       </p>
 
-      {!config.enabled ? (
+      {config.methods.length === 0 ? (
         <p className="mt-8 rounded-xl bg-soft p-5 text-center text-sm">
           {t.unavailable}{" "}
           <Link href="/contact?subject=donation" className="font-semibold text-primary-dark underline">
@@ -219,6 +229,17 @@ export function DonateForm({
             onPick={(value) => setValue("amount", value, { shouldValidate: true })}
             inputProps={register("amount", { valueAsNumber: true })}
           />
+
+          {methods.length > 1 ? (
+            <Segmented<GatewayName>
+              label={t.method}
+              value={method}
+              options={methods.map((option) => [option.name, t[option.name]])}
+              onChange={(value) => setValue("method", value)}
+            />
+          ) : config.methods.length > 1 && type === "monthly" ? (
+            <p className="text-xs text-muted">{t.monthlyCardOnly}</p>
+          ) : null}
 
           <div>
             <Checkbox {...register("anonymous")}>{t.anonymous}</Checkbox>

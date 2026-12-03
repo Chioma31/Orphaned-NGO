@@ -1,3 +1,5 @@
+import type { GatewayName } from "./gateway";
+
 /*
  * Money helpers shared by the donate form (client) and the payment services
  * (server). Amounts are stored and compared as integers in the minor unit
@@ -30,33 +32,34 @@ export function formatMoney(minor: number, currency: Currency): string {
 }
 
 /*
- * Paystack pricing (Nigeria): local cards/transfers 1.5% + ₦100, with the
- * ₦100 waived under ₦2,500 and the total fee capped at ₦2,000. International
- * (USD) payments are approximated as 3.9% with no flat fee or cap.
- * Check https://paystack.com/pricing if these change.
+ * Standard pricing, used to gross up "cover the fee" donations:
+ * Stripe 2.9% + 30¢ (US account; NGN cards are international: ~4.4% + ₦100),
+ * PayPal 3.49% + 49¢. Charity rates are lower once approved, so this
+ * slightly over-covers. Update if your rates change.
  */
-const PRICING = {
-  NGN: { rate: 0.015, flat: 10_000, flatFrom: 250_000, cap: 200_000 },
-  USD: { rate: 0.039, flat: 0, flatFrom: 0, cap: Number.POSITIVE_INFINITY },
-} as const;
+const PRICING: Record<GatewayName, Partial<Record<Currency, { rate: number; flat: number }>>> = {
+  stripe: { USD: { rate: 0.029, flat: 30 }, NGN: { rate: 0.044, flat: 10_000 } },
+  paypal: { USD: { rate: 0.0349, flat: 49 } },
+};
 
-/** The fee Paystack charges on a payment of `total`. */
-export function gatewayFee(total: number, currency: Currency): number {
-  const p = PRICING[currency];
-  const fee = Math.ceil(total * p.rate) + (total >= p.flatFrom ? p.flat : 0);
-  return Math.min(fee, p.cap);
+function pricing(gateway: GatewayName, currency: Currency) {
+  return PRICING[gateway][currency] ?? { rate: 0, flat: 0 };
+}
+
+/** The fee the gateway charges on a payment of `total`. */
+export function gatewayFee(total: number, currency: Currency, gateway: GatewayName): number {
+  const p = pricing(gateway, currency);
+  return Math.ceil(total * p.rate) + p.flat;
 }
 
 /**
- * The fee to add so that, after Paystack's cut, the organisation receives
+ * The fee to add so that, after the gateway's cut, the organisation receives
  * exactly `amount`. Rounds up, so the organisation never receives less.
  */
-export function feeToCover(amount: number, currency: Currency): number {
-  const p = PRICING[currency];
+export function feeToCover(amount: number, currency: Currency, gateway: GatewayName): number {
+  const p = pricing(gateway, currency);
   let total = Math.ceil((amount + p.flat) / (1 - p.rate));
-  if (total < p.flatFrom) total = Math.ceil(amount / (1 - p.rate));
-  if (total - amount > p.cap) total = amount + p.cap;
-  // Rounding can leave the result a kobo short; nudge up until it covers the fee.
-  while (total - gatewayFee(total, currency) < amount) total += 1;
+  // Rounding can leave the result a cent short; nudge up until it covers the fee.
+  while (total - gatewayFee(total, currency, gateway) < amount) total += 1;
   return total - amount;
 }

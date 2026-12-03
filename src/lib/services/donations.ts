@@ -3,9 +3,10 @@ import { ulid } from "ulid";
 import { env } from "@/env";
 import type { Donation } from "@/payload-types";
 import { getSettings } from "../data";
-import type { VerifiedTransaction, WebhookEvent } from "../payments/gateway";
+import { site } from "@/content/site";
+import { getGateway } from "../payments";
+import type { GatewayName, VerifiedTransaction, WebhookAction, WebhookEvent } from "../payments/gateway";
 import { feeToCover, toMinor, type Currency } from "../payments/money";
-import { getGateway } from "../payments/paystack";
 import { verificationOutcome } from "../payments/verification";
 import { getPayload } from "../payload";
 import type { DonationInput } from "../validation/donation";
@@ -24,8 +25,8 @@ export class DonationError extends Error {
 const PENDING_RECHECK_MS = 30 * 60 * 1000;
 const ABANDON_AFTER_MS = 24 * 60 * 60 * 1000;
 
-function requireGateway() {
-  const gateway = getGateway();
+function requireGateway(name: string | null | undefined) {
+  const gateway = getGateway(name);
   if (!gateway) throw new DonationError("Online donations are not available right now. Please try again later.", 503);
   return gateway;
 }
@@ -55,6 +56,7 @@ function paymentDetails(donation: Donation, tx: VerifiedTransaction): Donation["
     paidAt: tx.paidAt,
     cardBrand: tx.cardBrand,
     cardLast4: tx.cardLast4,
+    subscriptionCode: tx.subscriptionCode ?? donation.payment?.subscriptionCode,
     gatewayResponse: { status: tx.status, message: tx.gatewayResponse, amount: tx.amount, currency: tx.currency },
   };
 }
@@ -67,12 +69,18 @@ function paymentDetails(donation: Donation, tx: VerifiedTransaction): Donation["
  * says about fees or totals is used.
  */
 export async function startDonation(input: DonationInput) {
-  const gateway = requireGateway();
+  const gateway = requireGateway(input.method);
   const payload = await getPayload();
   const settings = await getSettings();
 
   if (input.currency === "USD" && !settings.donations?.usdEnabled) {
     throw new DonationError("Donations in USD are not available.");
+  }
+  if (!gateway.currencies.includes(input.currency)) {
+    throw new DonationError(`This payment method does not accept ${input.currency}.`);
+  }
+  if (input.type === "monthly" && !gateway.supportsMonthly) {
+    throw new DonationError("Monthly donations are by card only. Please choose card.");
   }
   const cause = input.causeId
     ? await payload.findByID({ collection: "projects", id: input.causeId, depth: 0, disableErrors: true })
@@ -80,9 +88,8 @@ export async function startDonation(input: DonationInput) {
   if (input.causeId && !cause?.acceptsDonations) throw new DonationError("Please choose another cause.");
 
   const amount = toMinor(input.amount);
-  const fee = input.coverFee ? feeToCover(amount, input.currency) : 0;
+  const fee = input.coverFee ? feeToCover(amount, input.currency, gateway.name) : 0;
   const reference = `DON-${ulid()}`;
-  const planCode = input.type === "monthly" ? await gateway.monthlyPlan(amount + fee, input.currency) : undefined;
 
   const donation = await payload.create({
     collection: "donations",
@@ -98,7 +105,7 @@ export async function startDonation(input: DonationInput) {
       type: input.type,
       cause: cause?.id,
       anonymous: input.anonymous,
-      payment: { gateway: gateway.name, planCode },
+      payment: { gateway: gateway.name },
     },
     overrideAccess: true,
   });
@@ -109,15 +116,13 @@ export async function startDonation(input: DonationInput) {
       email: input.email,
       amount: amount + fee,
       currency: input.currency,
-      callbackUrl: `${env.NEXT_PUBLIC_SITE_URL}/api/donations/verify`,
-      planCode,
-      metadata: {
-        donation_reference: reference,
-        cause: cause?.title ?? "Where needed most",
-        anonymous: input.anonymous,
-      },
+      monthly: input.type === "monthly",
+      description: `${input.type === "monthly" ? "Monthly donation" : "Donation"} to ${site.name}: ${cause?.title ?? "Where needed most"}`,
+      returnUrl: `${env.NEXT_PUBLIC_SITE_URL}/api/donations/verify?reference=${reference}`,
+      cancelUrl: `${env.NEXT_PUBLIC_SITE_URL}/donate/failed?ref=${reference}`,
     });
-    return { reference, ...transaction };
+    await updateDonation(donation.id, { payment: { gateway: gateway.name, providerRef: transaction.providerRef } });
+    return { reference, redirectUrl: transaction.redirectUrl };
   } catch (error) {
     // The donor never reached the payment page: close the record now rather than leave it pending.
     await updateDonation(donation.id, { status: "failed" });
@@ -134,9 +139,9 @@ export async function startDonation(input: DonationInput) {
  */
 export async function confirmDonation(reference: string): Promise<Donation | null> {
   const donation = await findByReference(reference);
-  if (!donation || donation.status === "successful") return donation;
+  if (!donation || donation.status === "successful" || !donation.payment?.providerRef) return donation;
 
-  const tx = await requireGateway().verify(reference);
+  const tx = await requireGateway(donation.payment.gateway).verify(donation.payment.providerRef);
   const outcome = verificationOutcome(
     { total: donation.amount + (donation.fee ?? 0), currency: donation.currency },
     tx,
@@ -158,38 +163,27 @@ export async function confirmDonation(reference: string): Promise<Donation | nul
 
 // ─── Webhooks ───────────────────────────────────────────────────────────────
 
-/** The original monthly donation a subscription event or renewal belongs to. */
-async function findMonthlyDonation(event: WebhookEvent): Promise<Donation | null> {
-  if (!event.planCode || !event.customerEmail) return null;
+/** A monthly renewal: record it as a new donation, copied from the original. */
+async function recordRenewal(gateway: GatewayName, action: Extract<WebhookAction, { kind: "renewal" }>) {
+  if (await findByReference(action.reference)) return; // already recorded (webhook retry)
   const payload = await getPayload();
   const { docs } = await payload.find({
     collection: "donations",
-    where: {
-      type: { equals: "monthly" },
-      email: { equals: event.customerEmail },
-      "payment.planCode": { equals: event.planCode },
-    },
+    where: { type: { equals: "monthly" }, "payment.subscriptionCode": { equals: action.subscriptionCode } },
     sort: "createdAt",
     limit: 1,
     depth: 0,
     overrideAccess: true,
   });
-  return docs[0] ?? null;
-}
-
-/** A monthly renewal charge has a new reference: record it as a new donation. */
-async function recordRenewal(event: WebhookEvent, reference: string): Promise<void> {
-  const original = await findMonthlyDonation(event);
+  const original = docs[0];
   if (!original) return;
-  const tx = await requireGateway().verify(reference);
   const total = original.amount + (original.fee ?? 0);
-  if (verificationOutcome({ total, currency: original.currency }, tx) !== "successful") return;
+  if (verificationOutcome({ total, currency: original.currency }, action.tx) !== "successful") return;
 
-  const payload = await getPayload();
   const renewal = await payload.create({
     collection: "donations",
     data: {
-      reference,
+      reference: action.reference,
       status: "successful",
       donorName: original.donorName,
       email: original.email,
@@ -198,9 +192,9 @@ async function recordRenewal(event: WebhookEvent, reference: string): Promise<vo
       fee: original.fee,
       currency: original.currency,
       type: "monthly",
-      cause: typeof original.cause === "object" ? original.cause?.id : original.cause,
+      cause: original.cause,
       anonymous: original.anonymous,
-      payment: paymentDetails(original, tx),
+      payment: { ...paymentDetails(original, action.tx), gateway, providerRef: action.reference },
     },
     depth: 1,
     overrideAccess: true,
@@ -209,28 +203,20 @@ async function recordRenewal(event: WebhookEvent, reference: string): Promise<vo
 }
 
 /**
- * Handle a verified webhook. Every event is logged in payment-events; only
+ * Handle an authentic webhook. Every event is logged in payment-events; only
  * the ones that change a donation are acted on. Idempotent: repeats are safe.
  */
-export async function handleWebhook(event: WebhookEvent): Promise<void> {
+export async function handleWebhook(gateway: GatewayName, event: WebhookEvent): Promise<void> {
   const payload = await getPayload();
+  const action = event.action;
   const log = await payload.create({
     collection: "payment-events",
-    data: { gateway: requireGateway().name, event: event.event, reference: event.reference, payload: event.raw },
+    data: { gateway, event: event.event, reference: action?.reference, payload: event.raw },
     overrideAccess: true,
   });
 
-  if (event.event === "charge.success" && event.reference) {
-    const known = await findByReference(event.reference);
-    if (known) await confirmDonation(event.reference);
-    else await recordRenewal(event, event.reference);
-  } else if (event.event === "subscription.create" && event.subscriptionCode) {
-    const donation = await findMonthlyDonation(event);
-    if (donation) {
-      await updateDonation(donation.id, { payment: { ...donation.payment, subscriptionCode: event.subscriptionCode } });
-    }
-  }
-  // subscription.disable and invoice.payment_failed are kept in the log for the finance team.
+  if (action?.kind === "confirm") await confirmDonation(action.reference);
+  else if (action?.kind === "renewal") await recordRenewal(gateway, action);
 
   await payload.update({
     collection: "payment-events",

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { postJson } from "@/lib/fetch";
 
 const ACTIONS = [
-  { action: "reverify", label: "Re-verify with Paystack", done: "Status checked with Paystack." },
+  { action: "reverify", label: "Re-verify with gateway", done: "Status checked with the payment gateway." },
   { action: "resend-receipt", label: "Resend receipt", done: "Receipt sent again." },
 ] as const;
 

@@ -2902,8 +2902,13 @@
           "name": "payment_gateway",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'paystack'"
+          "notNull": false
+        },
+        "payment_provider_ref": {
+          "name": "payment_provider_ref",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         },
         "payment_channel": {
           "name": "payment_channel",
@@ -2925,12 +2930,6 @@
         },
         "payment_card_last4": {
           "name": "payment_card_last4",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "payment_plan_code": {
-          "name": "payment_plan_code",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -3029,11 +3028,11 @@
           "method": "btree",
           "with": {}
         },
-        "donations_payment_payment_plan_code_idx": {
-          "name": "donations_payment_payment_plan_code_idx",
+        "donations_payment_payment_provider_ref_idx": {
+          "name": "donations_payment_payment_provider_ref_idx",
           "columns": [
             {
-              "expression": "payment_plan_code",
+              "expression": "payment_provider_ref",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -5528,6 +5527,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "262b26ca-cb93-4bab-b7cc-12e91a3b03fd",
+  "id": "b198964d-9bec-4605-903a-facc6bd2cee7",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

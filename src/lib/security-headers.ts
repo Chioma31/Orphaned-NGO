@@ -4,23 +4,22 @@
  * The CSP allows inline scripts because Next.js streams its page data in
  * inline <script> tags. The alternative, per-request nonces, would make every
  * page render on demand instead of being prerendered. Everything else is
- * locked to this site plus the services we use: Paystack (payments), YouTube
+ * locked to this site plus the services we use: YouTube
  * (documentaries) and the optional analytics providers.
  */
 
-const PAYSTACK = ["https://js.paystack.co", "https://checkout.paystack.com", "https://api.paystack.co"];
 const ANALYTICS_SCRIPTS = ["https://plausible.io", "https://www.googletagmanager.com"];
 const ANALYTICS_CONNECT = ["https://plausible.io", "https://*.google-analytics.com", "https://*.analytics.google.com"];
 
 function contentSecurityPolicy({ dev, https }: { dev: boolean; https: boolean }): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : []), ...PAYSTACK, ...ANALYTICS_SCRIPTS],
+    "script-src": ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : []), ...ANALYTICS_SCRIPTS],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", "https://i.ytimg.com", "https://*.google-analytics.com"],
     "font-src": ["'self'"],
-    "connect-src": ["'self'", ...PAYSTACK, ...ANALYTICS_CONNECT, ...(dev ? ["ws:"] : [])],
-    "frame-src": [...PAYSTACK, "https://www.youtube-nocookie.com"],
+    "connect-src": ["'self'", ...ANALYTICS_CONNECT, ...(dev ? ["ws:"] : [])],
+    "frame-src": ["https://www.youtube-nocookie.com"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

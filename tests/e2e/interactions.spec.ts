@@ -22,12 +22,16 @@ test.describe("donate modal", () => {
 
     const dialog = page.getByRole("dialog", { name: "Make a Donation" });
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "₦2,500" }).click();
-    await expect(dialog.getByPlaceholder("Enter amount")).toHaveValue("2500");
+    await dialog.getByRole("button", { name: "$25", exact: true }).click();
+    await expect(dialog.getByPlaceholder("Enter amount")).toHaveValue("25");
 
     await dialog.getByLabel("Cover the transaction fee").check();
-    // ₦2,500 grossed up for Paystack's 1.5% + ₦100 fee.
-    await expect(dialog.getByText("Adds ₦139.60, so you pay ₦2,639.60.")).toBeVisible();
+    // $25 grossed up for Stripe's 2.9% + 30¢ fee.
+    await expect(dialog.getByText("Adds $1.06, so you pay $26.06.")).toBeVisible();
+    // PayPal is offered for one-time USD gifts only.
+    await expect(dialog.getByRole("button", { name: "PayPal" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Monthly" }).click();
+    await expect(dialog.getByRole("button", { name: "PayPal" })).toBeHidden();
 
     await dialog.getByRole("button", { name: /proceed to payment/i }).click();
     await expect(dialog.getByText("Please enter your full name.")).toBeVisible();
@@ -43,7 +47,7 @@ test.describe("donate modal", () => {
     await page.goto("/donate");
     await page.getByLabel(/full name/i).fill("Ada Obi");
     await page.getByLabel(/email address/i).fill("ada@example.org");
-    await page.getByRole("button", { name: "₦1,000" }).click();
+    await page.getByRole("button", { name: "$10", exact: true }).click();
     await page.getByRole("button", { name: /proceed to payment/i }).click();
     await expect(page.getByText(/could not start the payment/i)).toBeVisible();
   });

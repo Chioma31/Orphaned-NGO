@@ -1,9 +1,10 @@
+import type { GatewayName } from "@/lib/payments/gateway";
 import type { Currency } from "@/lib/payments/money";
 
 /** What the donate form needs from the server (settings, causes, mode). */
 export interface DonateConfig {
-  /** False until Paystack keys are configured. */
-  enabled: boolean;
+  /** Payment methods whose keys are set; empty means donations are off. */
+  methods: { name: GatewayName; supportsMonthly: boolean; currencies: Currency[] }[];
   testMode: boolean;
   causes: { id: number; title: string }[];
   /** Preset amounts in naira. */

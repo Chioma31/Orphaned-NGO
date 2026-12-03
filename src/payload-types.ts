@@ -587,11 +587,14 @@ export interface Donation {
   anonymous?: boolean | null;
   payment?: {
     gateway?: string | null;
+    /**
+     * Stripe checkout session or PayPal order id.
+     */
+    providerRef?: string | null;
     channel?: string | null;
     paidAt?: string | null;
     cardBrand?: string | null;
     cardLast4?: string | null;
-    planCode?: string | null;
     subscriptionCode?: string | null;
     gatewayResponse?:
       | {
@@ -1117,11 +1120,11 @@ export interface DonationsSelect<T extends boolean = true> {
     | T
     | {
         gateway?: T;
+        providerRef?: T;
         channel?: T;
         paidAt?: T;
         cardBrand?: T;
         cardLast4?: T;
-        planCode?: T;
         subscriptionCode?: T;
         gatewayResponse?: T;
       };

@@ -5,7 +5,7 @@ import { confirmDonation } from "@/lib/services/donations";
 import { sendReceipt } from "@/lib/services/receipts";
 
 /**
- * POST /api/admin/donations/:id/reverify       ask Paystack again and update the record
+ * POST /api/admin/donations/:id/reverify       ask the gateway again and update the record
  * POST /api/admin/donations/:id/resend-receipt email the receipt again
  * Used by the buttons on the donation page in the admin.
  */

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GATEWAYS } from "../payments/gateway";
 import { CURRENCIES, type Currency } from "../payments/money";
 import { email, optionalPhone, personName } from "./fields";
 
@@ -20,6 +21,7 @@ export function donationSchema(minNgn: number) {
       email,
       phone: optionalPhone,
       currency: z.enum(CURRENCIES),
+      method: z.enum(GATEWAYS),
       amount: z.number({ error: "Please enter an amount." }).positive("Please enter an amount.").max(100_000_000),
       anonymous: z.boolean(),
       coverFee: z.boolean(),

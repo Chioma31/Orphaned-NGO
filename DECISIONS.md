@@ -83,7 +83,7 @@ The 11 small content collections are in `src/collections/content.ts`. The 4 coll
 - Projects: `startDate`/`endDate` (month pickers) replace the `start_label`/`end_label` text fields. The "May 2014 – Feb 2017" label is formatted from the dates, and an empty end date means ongoing. Projects sort newest first by start date, so there is no `sort` field.
 - Core values are numbered by their sort order, so there is no separate `number` field.
 - Posts use Payload's built-in drafts (`_status`) instead of a custom `status` field.
-- Settings has no Paystack mode switch. `PAYMENTS_MODE` in `.env` is the single source of truth (spec §5.3), because it must match the API keys.
+- Settings has no payments mode switch. `PAYMENTS_MODE` in `.env` is the single source of truth (spec §5.3), because it must match the API keys.
 - The fundraising goal (`goalAmount`) is in whole naira, which is easier for editors. Donation amounts are stored in kobo, as the spec requires.
 
 ### Added content stores
@@ -140,27 +140,27 @@ Added `country` to Settings (used in "communities across Nigeria") so it is edit
 
 Until Phase 4, every DONATE button links to `/donate`, which does not exist yet and returns 404. Project pages link to `/donate?cause=<slug>` so the cause is pre-selected once the form exists.
 
-## Phase 4
+## Phase 4 (payments reworked after Phase 6: Stripe + PayPal replace Paystack)
 
 ### Payment flow
 
-1. `POST /api/donations/initialize` validates the form (shared Zod schema), recomputes amount and fee on the server, saves a `pending` donation (`DON-<ULID>`, amounts in kobo) and opens a Paystack transaction. If Paystack refuses, the donation is marked `failed` straight away.
-2. The browser resumes that transaction in the Paystack popup. If the popup cannot load, it falls back to Paystack's hosted page.
-3. On success, the popup and Paystack's `callback_url` both go to `GET /api/donations/verify`. The server calls Paystack's verify API and marks the donation successful only if the status, amount and currency all match the saved record. It then redirects to the thank-you or failed page. This replaces the spec's separate `/donate/callback` page.
-4. `POST /api/webhooks/paystack` checks the HMAC-SHA512 signature against the raw body and logs every event in `payment-events`. For `charge.success` it re-verifies through the API instead of trusting the webhook body. Handling is idempotent, so retries and the verify redirect can overlap safely.
-5. The receipt is "claimed" with one atomic `UPDATE … WHERE receipt_sent_at IS NULL`, so the donor gets exactly one email even when the verify redirect and the webhook arrive together. If sending fails, the claim is released so "Resend receipt" or the next run can retry.
+1. `POST /api/donations/initialize` validates the form (shared Zod schema, including the chosen method), recomputes amount and fee on the server, saves a `pending` donation (`DON-<ULID>`, amounts in cents/kobo) and opens a hosted checkout: a Stripe Checkout Session or a PayPal order. The provider's id is saved as `payment.providerRef`. If the provider refuses, the donation is marked `failed` straight away.
+2. The browser redirects to the provider's page. Cancelling returns to `/donate/failed`.
+3. After paying, the provider sends the donor to `GET /api/donations/verify?reference=…`. The server fetches the real status (PayPal: captures the approved order, idempotently) and marks the donation successful only if the status, amount and currency all match the saved record.
+4. `POST /api/webhooks/stripe` and `/api/webhooks/paypal` (one dynamic route) check authenticity (Stripe: HMAC-SHA256 with timestamp tolerance; PayPal: its verify-webhook-signature API), log every event in `payment-events`, and re-verify through the API instead of trusting the body. Handling is idempotent.
+5. The receipt is "claimed" with one atomic `UPDATE … WHERE receipt_sent_at IS NULL`, so the donor gets exactly one email even when the verify redirect and the webhook arrive together.
 
-### No Paystack public key
+### Why Stripe + PayPal, and no Paystack
 
-The popup only needs the access code that the server's initialize call returns. The public key is never used, so it is not in `.env`; there is one less value to manage. Spec §5.3 lists it.
+Most donors give in dollars from abroad. Stripe gives the smoothest card checkout and recurring billing; PayPal covers donors who prefer it. No SDKs: both are called over REST with `fetch`, behind one `PaymentGateway` interface (`src/lib/payments/`). A gateway is offered only when its keys are set.
 
 ### Monthly donations
 
-Each monthly amount uses a Paystack plan, looked up or created on demand (`monthlyPlan`). The plan code is saved on the donation. Later renewal charges arrive as `charge.success` with a new reference and are recorded as new successful donations linked to the original donor and cause. `subscription.create` stores the subscription code. `subscription.disable` and `invoice.payment_failed` are kept in the event log for the finance team.
+Card only (Stripe Checkout in subscription mode with inline `price_data`, so no plans to manage). The subscription id is saved on the first donation. Each later `invoice.paid` webhook (`billing_reason: subscription_cycle`) is recorded as a new successful donation, keyed by the invoice id so retries cannot duplicate it. PayPal is one-time only; the form hides it for monthly and NGN gifts.
 
 ### Fees
 
-"Cover the transaction fee" uses Paystack's published Nigerian pricing (1.5%, plus ₦100 from ₦2,500, capped at ₦2,000), grossed up so the organisation receives the full donation. USD is approximated as 3.9%. The form shows the fee before payment, and the server recomputes it. If Paystack changes its prices, edit `src/lib/payments/money.ts`.
+"Cover the transaction fee" grosses up by standard pricing (Stripe 2.9% + 30¢, NGN cards ~4.4% + ₦100; PayPal 3.49% + 49¢), so the organisation receives the full donation. Charity rates are lower, so this slightly over-covers. Edit `src/lib/payments/money.ts` if rates change.
 
 ### Email
 
@@ -170,7 +170,7 @@ Payload's email adapter is chosen from `.env`: Resend when `RESEND_API_KEY` is s
 
 - Dashboard (finance and super admins): totals for this month, this year and all time (NGN; USD shown separately), donor count, a 12-month chart (Recharts), top causes and the latest 10 donations. Figures come from a small pure function (`src/lib/donation-stats.ts`), which is fine for an NGO's volume.
 - Donations list: "Export all donations (CSV)" link.
-- Donation page: "Re-verify with Paystack" and "Resend receipt" buttons.
+- Donation page: "Re-verify with gateway" and "Resend receipt" buttons.
 
 ### Scheduled re-check
 
