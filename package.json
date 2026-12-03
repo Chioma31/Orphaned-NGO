@@ -24,6 +24,7 @@
     "generate:importmap": "payload generate:importmap",
     "migrate": "payload migrate",
     "migrate:create": "payload migrate:create",
+    "seed:admin": "payload run src/seed/index.ts admin",
     "seed": "payload run src/seed/index.ts",
     "seed:reset": "payload run src/seed/index.ts reset",
     "test:e2e": "playwright test"

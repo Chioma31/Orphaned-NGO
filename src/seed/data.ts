@@ -430,16 +430,7 @@ export const galleryCaptions = [
   "Family reunion",
 ];
 
-export const partners = [
-  "Demo Child Care Trust",
-  "Demo Relief Partnership",
-  "Demo Justice Fund",
-  "Demo Health Alliance",
-  "Demo Education Trust",
-  "Demo Community Bank",
-  "Demo Faith Network",
-  "Demo Volunteers Group",
-];
+export const partners = ["Elrha", "GBV AoR", "Malteser International", "UNFPA", "WRAPA"];
 
 export const locations = [
   {

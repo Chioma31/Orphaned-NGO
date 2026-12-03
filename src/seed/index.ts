@@ -11,10 +11,13 @@ import config from "../payload.config";
 import * as data from "./data";
 import { bulletList, heading, paragraph, paragraphs, richText } from "./lexical";
 import { placeholderPng } from "./placeholders";
+import { loadPhoto } from "./photos";
 
 const context = { disableRevalidate: true };
 // `payload run` forwards positional arguments only, so the flag is the word "reset".
 const reset = process.argv.slice(2).includes("reset");
+// "admin": only create the Super Admin, or reset its password, leaving content alone.
+const adminOnly = process.argv.slice(2).includes("admin");
 
 /** Collections the seed fills, in an order that is safe to delete. */
 const SEEDED: CollectionSlug[] = [
@@ -39,9 +42,24 @@ function monthToISO(month: string): string {
 }
 
 let placeholderId: number | undefined;
+/** Uploaded photos by source file, so a photo used in several places is stored once. */
+const uploaded = new Map<string, number>();
 
-/** Every image slot points at one shared placeholder until real photos are uploaded. */
-async function createImage(payload: Payload, ..._args: unknown[]): Promise<number> {
+/** The real photo for this slot (see photos.ts), or one shared placeholder. */
+async function createImage(payload: Payload, key: string, ..._args: unknown[]): Promise<number> {
+  const photo = await loadPhoto(key);
+  if (photo) {
+    const existing = uploaded.get(photo.file);
+    if (existing) return existing;
+    const doc = await payload.create({
+      collection: "media",
+      data: { alt: photo.alt },
+      file: { data: photo.data, mimetype: photo.mimetype, name: photo.name, size: photo.data.length },
+      context,
+    });
+    uploaded.set(photo.file, doc.id);
+    return doc.id;
+  }
   if (placeholderId) return placeholderId;
   const png = await placeholderPng();
   const doc = await payload.create({
@@ -71,8 +89,14 @@ async function seedAdmin(payload: Payload) {
     return;
   }
   const existing = await payload.find({ collection: "users", where: { email: { equals: email } }, limit: 1 });
-  if (existing.totalDocs > 0) {
-    payload.logger.info(`Admin user ${email} already exists.`);
+  const user = existing.docs[0];
+  if (user) {
+    if (adminOnly) {
+      await payload.update({ collection: "users", id: user.id, data: { password }, overrideAccess: true, context });
+      payload.logger.info(`Reset the password for ${email}.`);
+    } else {
+      payload.logger.info(`Admin user ${email} already exists.`);
+    }
     return;
   }
   await payload.create({
@@ -303,6 +327,10 @@ async function seed(payload: Payload) {
 const payload = await getPayload({ config });
 
 try {
+  if (adminOnly) {
+    await seedAdmin(payload);
+    process.exit(0);
+  }
   const { totalDocs } = await payload.count({ collection: "projects", overrideAccess: true });
   if (totalDocs > 0 && !reset) {
     payload.logger.error("The database already has content. Run `pnpm seed:reset` to replace the demo content.");

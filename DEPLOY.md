@@ -13,14 +13,14 @@ Both routes use the same environment variables. They are all listed in `.env.exa
 
 | Variable                                                               | Required       | Notes                                                                                   |
 | ---------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                                                 | yes            | e.g. `https://lovewithoutbias.org`, with no trailing slash                              |
-| `DATABASE_URL`                                                         | yes            | Postgres connection string                                                              |
+| `NEXT_PUBLIC_SITE_URL`                                                 | yes            | e.g. `https://www.lwb.org`, with no trailing slash                                      |
+| `DATABASE_URL`                                                         | yes            |                                                                                         |
 | `PAYLOAD_SECRET`                                                       | yes            | 32+ random characters (`openssl rand -hex 32`)                                          |
 | `PAYMENTS_MODE`                                                        | yes            | `test` or `live`                                                                        |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`                           | card payments  | `sk_test_…`/`sk_live_…` must match `PAYMENTS_MODE`; `whsec_…` from the webhook endpoint |
 | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`        | PayPal         | Sandbox app in test mode, live app in live mode                                         |
-| `CRON_SECRET`                                                          | yes            | 16+ random characters                                                                   |
-| `EMAIL_FROM`, `EMAIL_FROM_NAME`                                        | yes            | The sender shown on receipts                                                            |
+| `CRON_SECRET`                                                          | yes            | 16+ random                                                                              |
+| `EMAIL_FROM`, `EMAIL_FROM_NAME`                                        | yes            | The sender shown on receipts lwb@lwb.org, Love Without Bias.org                         |
 | `RESEND_API_KEY` _or_ `SMTP_*`                                         | yes            | Without one of these, emails are only logged                                            |
 | `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Vercel: yes    | Image uploads (R2). Leave empty on a VPS to store them on disk                          |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`                              | first run only | Creates the first Super Admin                                                           |

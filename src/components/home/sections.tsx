@@ -317,7 +317,7 @@ export async function PartnerMarquee() {
       <div className="group/logo relative grid h-24 w-40 place-items-center rounded-2xl border border-border bg-white p-4">
         <MediaImage
           media={partner.logo}
-          size="thumbnail"
+          size="card"
           fill
           sizes="160px"
           alt={hidden ? "" : partner.name}
