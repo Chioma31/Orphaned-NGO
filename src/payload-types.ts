@@ -588,7 +588,7 @@ export interface Donation {
   payment?: {
     gateway?: string | null;
     /**
-     * Stripe checkout session or PayPal order id.
+     * Stripe checkout session id.
      */
     providerRef?: string | null;
     channel?: string | null;

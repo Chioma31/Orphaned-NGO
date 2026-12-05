@@ -34,12 +34,11 @@ export function formatMoney(minor: number, currency: Currency): string {
 /*
  * Standard pricing, used to gross up "cover the fee" donations:
  * Stripe 2.9% + 30¢ (US account; NGN cards are international: ~4.4% + ₦100),
- * PayPal 3.49% + 49¢. Charity rates are lower once approved, so this
+ * Charity rates are lower once approved, so this
  * slightly over-covers. Update if your rates change.
  */
 const PRICING: Record<GatewayName, Partial<Record<Currency, { rate: number; flat: number }>>> = {
   stripe: { USD: { rate: 0.029, flat: 30 }, NGN: { rate: 0.044, flat: 10_000 } },
-  paypal: { USD: { rate: 0.0349, flat: 49 } },
 };
 
 function pricing(gateway: GatewayName, currency: Currency) {

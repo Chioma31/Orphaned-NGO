@@ -2,11 +2,11 @@ import type { Currency } from "./money";
 
 /*
  * What the donation services need from a payment provider. Stripe (cards,
- * one-time and monthly) and PayPal (one-time) both implement it; the donor is
+ * one-time and monthly) implements it; the donor is
  * redirected to the provider's hosted checkout and back again.
  */
 
-export const GATEWAYS = ["stripe", "paypal"] as const;
+export const GATEWAYS = ["stripe"] as const;
 export type GatewayName = (typeof GATEWAYS)[number];
 
 export interface InitializeInput {
@@ -24,7 +24,7 @@ export interface InitializeInput {
 }
 
 export interface InitializedTransaction {
-  /** The provider's id for this checkout (Stripe session, PayPal order). */
+  /** The provider's id for this checkout (Stripe session). */
   providerRef: string;
   /** The hosted checkout page to send the donor to. */
   redirectUrl: string;
@@ -65,7 +65,7 @@ export interface PaymentGateway {
   readonly supportsMonthly: boolean;
   readonly currencies: readonly Currency[];
   initialize(input: InitializeInput): Promise<InitializedTransaction>;
-  /** Fetch the real status of a checkout. PayPal also captures an approved order here. */
+  /** Fetch the real status of a checkout. */
   verify(providerRef: string): Promise<VerifiedTransaction>;
   /** Check the webhook signature, then parse the event (null when it is not authentic). */
   parseWebhook(rawBody: string, headers: Headers): Promise<WebhookEvent | null>;

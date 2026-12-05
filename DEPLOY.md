@@ -18,7 +18,6 @@ Both routes use the same environment variables. They are all listed in `.env.exa
 | `PAYLOAD_SECRET`                                                       | yes            | 32+ random characters (`openssl rand -hex 32`)                                          |
 | `PAYMENTS_MODE`                                                        | yes            | `test` or `live`                                                                        |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`                           | card payments  | `sk_test_…`/`sk_live_…` must match `PAYMENTS_MODE`; `whsec_…` from the webhook endpoint |
-| `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`        | PayPal         | Sandbox app in test mode, live app in live mode                                         |
 | `CRON_SECRET`                                                          | yes            | 16+ random                                                                              |
 | `EMAIL_FROM`, `EMAIL_FROM_NAME`                                        | yes            | The sender shown on receipts lwb@lwb.org, Love Without Bias.org                         |
 | `RESEND_API_KEY` _or_ `SMTP_*`                                         | yes            | Without one of these, emails are only logged                                            |
@@ -53,7 +52,7 @@ Deploys then run `pnpm migrate` before the build. On Vercel this is already set 
    1. Import the GitHub repo. The framework is detected as Next.js.
    2. Add every variable from the table above under _Settings → Environment Variables_.
    3. Deploy. The build runs the migrations, then `next build`.
-   4. The hourly cron job in `vercel.json` (it re-checks pending donations) is registered automatically. Vercel sends `CRON_SECRET` with each call.
+   4. The daily cron job (06:00 UTC; Vercel Hobby allows only daily) in `vercel.json` (it re-checks pending donations) is registered automatically. Vercel sends `CRON_SECRET` with each call.
 4. **First admin and content:** from your machine, with the production variables in a local `.env.production`, run:
    ```bash
    set -a; . ./.env.production; set +a
@@ -116,20 +115,14 @@ git pull && pnpm install --frozen-lockfile && pnpm migrate && pnpm build && pm2 
 
 ---
 
-## Stripe and PayPal
+## Stripe
 
-Each method appears on the donate form only once its keys are set.
+The donate form takes payments only once the Stripe keys are set.
 
 **Stripe**
 
 1. Stripe dashboard → _Developers → Webhooks_ → add an endpoint: `https://<your-domain>/api/webhooks/stripe`, with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` and `invoice.paid`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
 2. Going live: activate your account, then set `PAYMENTS_MODE=live`, the live `STRIPE_SECRET_KEY=sk_live_…` and the live endpoint's `whsec_…`. Stripe has charity discounts: contact their support with your charity registration.
-
-**PayPal**
-
-1. developer.paypal.com → _Apps & Credentials_: create an app (Sandbox for test mode, Live for live mode), and copy the client ID and secret.
-2. In the app's _Webhooks_ section, add `https://<your-domain>/api/webhooks/paypal` with `Checkout order approved`, `Payment capture completed` and `Payment capture denied`. Copy the Webhook ID into `PAYPAL_WEBHOOK_ID`.
-3. Apply for PayPal's nonprofit rate with your charity registration.
 
 After switching to live keys, redeploy (the TEST MODE banner disappears) and make one small real donation to confirm the receipt email and the admin record.
 
@@ -150,7 +143,7 @@ After switching to live keys, redeploy (the TEST MODE banner disappears) and mak
 
 - [ ] Real content and photos are in place. `TODO-CONTENT.md` is empty.
 - [ ] The admin password has been changed, and staff accounts have the right roles.
-- [ ] Stripe and PayPal are on live keys, both webhook URLs are set, and a test donation got its receipt.
+- [ ] Stripe is on live keys, the webhook URL is set, and a test donation got its receipt.
 - [ ] Email sends from your domain: the SPF/DKIM records for Resend or SMTP are verified.
 - [ ] `NEXT_PUBLIC_SITE_URL` is the real domain. `/sitemap.xml` and `/robots.txt` load.
 - [ ] Analytics is switched on in _Site settings_, if you want it.

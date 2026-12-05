@@ -28,10 +28,6 @@ test.describe("donate modal", () => {
     await dialog.getByLabel("Cover the transaction fee").check();
     // $25 grossed up for Stripe's 2.9% + 30¢ fee.
     await expect(dialog.getByText("Adds $1.06, so you pay $26.06.")).toBeVisible();
-    // PayPal is offered for one-time USD gifts only.
-    await expect(dialog.getByRole("button", { name: "PayPal" })).toBeVisible();
-    await dialog.getByRole("button", { name: "Monthly" }).click();
-    await expect(dialog.getByRole("button", { name: "PayPal" })).toBeHidden();
 
     await dialog.getByRole("button", { name: /proceed to payment/i }).click();
     await expect(dialog.getByText("Please enter your full name.")).toBeVisible();

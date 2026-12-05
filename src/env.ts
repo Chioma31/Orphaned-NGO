@@ -37,13 +37,10 @@ const serverSchema = publicSchema.extend({
   PAYLOAD_SECRET: z.string().min(32, "PAYLOAD_SECRET must be at least 32 characters"),
 
   // Payments. Each gateway is offered to donors only once its keys are set.
-  // "test" uses Stripe test keys and the PayPal sandbox.
+  // "test" uses Stripe test keys.
   PAYMENTS_MODE: z.enum(["test", "live"]).default("test"),
   STRIPE_SECRET_KEY: optional(z.string().regex(/^(sk|rk)_(test|live)_/, "STRIPE_SECRET_KEY must start with sk_")),
   STRIPE_WEBHOOK_SECRET: optional(z.string().startsWith("whsec_", "STRIPE_WEBHOOK_SECRET must start with whsec_")),
-  PAYPAL_CLIENT_ID: optional(z.string()),
-  PAYPAL_CLIENT_SECRET: optional(z.string()),
-  PAYPAL_WEBHOOK_ID: optional(z.string()),
 
   // Email: Resend if RESEND_API_KEY is set, otherwise SMTP if SMTP_HOST is set, otherwise console only.
   EMAIL_FROM: z.email().default("no-reply@example.org"),

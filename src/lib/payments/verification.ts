@@ -8,7 +8,7 @@ export type VerificationOutcome = "successful" | "failed" | "mismatch" | "pendin
  * A payment only counts as successful when the gateway says "success" AND the
  * amount and currency match what our server asked for. The amount in the
  * browser is never trusted. "abandoned" stays pending: the donor may still
- * pay, and the hourly re-verify job marks it abandoned after 24 hours.
+ * pay, and the daily re-verify job marks it abandoned after 24 hours.
  */
 export function verificationOutcome(
   expected: { total: number; currency: string },

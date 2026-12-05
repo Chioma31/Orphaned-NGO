@@ -3,8 +3,8 @@ import { confirmDonation } from "@/lib/services/donations";
 
 /**
  * GET /api/donations/verify?reference=…
- * Where Stripe and PayPal send the donor after paying. The server
- * verifies with the gateway (PayPal: captures the payment), then redirects to the
+ * Where Stripe sends the donor after paying. The server
+ * verifies with the gateway, then redirects to the
  * thank-you or failed page.
  */
 export async function GET(request: Request) {

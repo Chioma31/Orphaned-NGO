@@ -49,6 +49,5 @@ Every value below is **demo content**. Edit it in the admin panel at `/admin`; o
 ## Payments setup (from Phase 4)
 
 - **Stripe test keys.** Add `STRIPE_SECRET_KEY=sk_test_…` to `.env` (Stripe dashboard → Developers → API keys). For webhooks locally: `stripe listen --forward-to localhost:3000/api/webhooks/stripe` and put the `whsec_…` it prints in `STRIPE_WEBHOOK_SECRET`.
-- **PayPal sandbox.** Create an app at developer.paypal.com → Apps & Credentials (Sandbox) and set `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET`. Until a gateway's keys are set it is not offered; with none, the form says donations are unavailable.
 - **Email provider.** Set `RESEND_API_KEY` (or SMTP settings) and `EMAIL_FROM` so receipts are actually delivered.
 - **Fundraising goals.** Set "Fundraising goal (₦)" on projects to show progress bars (Safe Spaces, Back to School and others have demo goals).

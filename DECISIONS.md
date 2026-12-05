@@ -142,6 +142,8 @@ Until Phase 4, every DONATE button links to `/donate`, which does not exist yet 
 
 ## Phase 4 (payments reworked after Phase 6: Stripe + PayPal replace Paystack)
 
+> Update: PayPal was later removed; Stripe is the only gateway. Notes below about PayPal are historical.
+
 ### Payment flow
 
 1. `POST /api/donations/initialize` validates the form (shared Zod schema, including the chosen method), recomputes amount and fee on the server, saves a `pending` donation (`DON-<ULID>`, amounts in cents/kobo) and opens a hosted checkout: a Stripe Checkout Session or a PayPal order. The provider's id is saved as `payment.providerRef`. If the provider refuses, the donation is marked `failed` straight away.
@@ -174,7 +176,7 @@ Payload's email adapter is chosen from `.env`: Resend when `RESEND_API_KEY` is s
 
 ### Scheduled re-check
 
-`vercel.json` runs `/api/cron/reverify-donations` hourly. It re-verifies donations still pending after 30 minutes and marks them `abandoned` after 24 hours. On a VPS, call the same URL from cron with the `CRON_SECRET` bearer token (Phase 6).
+`vercel.json` runs `/api/cron/reverify-donations` daily (Vercel Hobby only allows daily crons). It re-verifies donations still pending after 30 minutes and marks them `abandoned` after 24 hours. On a VPS, call the same URL from cron with the `CRON_SECRET` bearer token (Phase 6).
 
 ### Shared code added for DRY
 

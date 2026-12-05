@@ -12,7 +12,7 @@ function isAuthorized(request: Request): boolean {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-/** GET /api/cron/reverify-donations: hourly job (Vercel Cron sends `Authorization: Bearer $CRON_SECRET`). */
+/** GET /api/cron/reverify-donations: daily job (06:00 UTC) (Vercel Cron sends `Authorization: Bearer $CRON_SECRET`). */
 export async function GET(request: Request) {
   if (!isAuthorized(request)) return jsonError("Unauthorized", 401);
   return Response.json({ ok: true, ...(await reverifyPendingDonations()) });

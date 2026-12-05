@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
  * `pnpm test:e2e`. Locally this uses the installed Google Chrome; CI runs
  * `playwright install chromium` and uses the bundled browser.
  *
- * Without real keys the server gets placeholder Stripe and PayPal test keys,
+ * Without real keys the server gets placeholder Stripe test keys,
  * so the donate form is enabled; tests intercept the calls that would reach
  * them. The real payment test (donation.spec.ts) needs a real Stripe test key.
  */
@@ -29,8 +29,6 @@ export default defineConfig({
     timeout: 300_000,
     env: {
       STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY ?? "sk_test_e2e_placeholder",
-      PAYPAL_CLIENT_ID: process.env.PAYPAL_CLIENT_ID ?? "e2e_placeholder",
-      PAYPAL_CLIENT_SECRET: process.env.PAYPAL_CLIENT_SECRET ?? "e2e_placeholder",
     },
   },
 });

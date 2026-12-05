@@ -22,15 +22,14 @@ describe("money", () => {
     expect(formatMoney(13_960, "NGN")).toBe("₦139.60");
   });
 
-  it("applies Stripe and PayPal pricing", () => {
+  it("applies Stripe pricing", () => {
     expect(gatewayFee(10_000, "USD", "stripe")).toBe(320); // $100 → $2.90 + 30¢
-    expect(gatewayFee(10_000, "USD", "paypal")).toBe(398); // $100 → $3.49 + 49¢
   });
 
   it.each([
     [100, "USD", "stripe"],
     [2_500, "USD", "stripe"],
-    [10_000, "USD", "paypal"],
+    [10_000, "USD", "stripe"],
     [250_000, "NGN", "stripe"],
   ] as const)(
     "feeToCover(%i %s via %s) leaves the organisation at least the full amount",

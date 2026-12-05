@@ -119,7 +119,7 @@ export const Donations: CollectionConfig = {
           label: "Gateway reference",
           type: "text",
           index: true,
-          admin: { description: "Stripe checkout session or PayPal order id." },
+          admin: { description: "Stripe checkout session id." },
         },
         { name: "channel", type: "text" },
         { name: "paidAt", type: "date", admin: { date: { pickerAppearance: "dayAndTime" } } },

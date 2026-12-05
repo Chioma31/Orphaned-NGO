@@ -110,7 +110,7 @@ export function DonateForm({
     name: ["type", "currency", "amount", "coverFee", "method"],
   });
 
-  // Only offer methods that can take this currency and donation type (PayPal: one-time USD).
+  // Only offer methods that can take this currency and donation type.
   const methods = config.methods.filter(
     (option) => option.currencies.includes(currency) && (type === "one_time" || option.supportsMonthly),
   );
