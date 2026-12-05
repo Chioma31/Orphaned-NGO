@@ -40,7 +40,8 @@ function GoalProgress({ raised, goal }: { raised: number; goal: number }) {
 
 export async function generateStaticParams() {
   const slugs = await getProjectSlugs();
-  return slugs.map((slug) => ({ slug }));
+  // Cache Components needs at least one param; on an empty database the placeholder just 404s.
+  return slugs.length ? slugs.map((slug) => ({ slug })) : [{ slug: "__placeholder__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {

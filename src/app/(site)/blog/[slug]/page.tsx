@@ -18,7 +18,8 @@ import { articleSchema } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const slugs = await getPostSlugs();
-  return slugs.map((slug) => ({ slug }));
+  // Cache Components needs at least one param; on an empty database the placeholder just 404s.
+  return slugs.length ? slugs.map((slug) => ({ slug })) : [{ slug: "__placeholder__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
