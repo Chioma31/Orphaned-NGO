@@ -85,6 +85,8 @@ export default buildConfig({
           config: {
             endpoint: env.S3_ENDPOINT,
             region: env.S3_REGION,
+            // Bucket in the path, not the hostname: providers like Neon only have certificates for one subdomain level.
+            forcePathStyle: true,
             credentials: { accessKeyId: env.S3_ACCESS_KEY_ID ?? "", secretAccessKey: env.S3_SECRET_ACCESS_KEY ?? "" },
           },
         }),

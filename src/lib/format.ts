@@ -33,6 +33,6 @@ export function firstParam(value: string | string[] | undefined): string | undef
 }
 
 /** tel: link for a display phone number ("+234 800 000 0000" → "tel:+2348000000000"). */
-export function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+export function telHref(phone: string | null | undefined): string {
+  return `tel:${(phone ?? "").replace(/[^\d+]/g, "")}`;
 }
