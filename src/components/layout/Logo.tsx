@@ -37,7 +37,7 @@ export function Logo({ line1, line2, logo, className }: LogoProps) {
           <LwbMark />
         )}
       </span>
-      <span className="min-w-0 font-serif text-[11px] leading-snug font-black uppercase sm:text-sm xl:text-[15px] 2xl:text-lg">
+      <span className="sr-only min-w-0 font-serif leading-snug font-black uppercase sm:not-sr-only sm:text-sm xl:text-[15px] 2xl:text-lg">
         <span className="block text-slate">{line1}</span>
         <span className="block text-primary-dark">{line2}</span>
         <span className="sr-only">, {en.header.homeLinkLabel}</span>

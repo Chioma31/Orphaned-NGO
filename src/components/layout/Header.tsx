@@ -11,7 +11,7 @@ export async function Header() {
   const settings = await getSettings();
   return (
     <HeaderShell>
-      <Container className="flex h-20 items-center justify-between gap-6 lg:h-24">
+      <Container className="flex h-20 items-center justify-between gap-6 px-4 sm:px-6 lg:h-24">
         <Logo line1={settings.wordmarkLine1} line2={settings.wordmarkLine2} logo={settings.logo} />
         <nav aria-label={en.header.mainNavLabel} className="hidden items-center gap-6 xl:flex 2xl:gap-8">
           <NavLinks items={mainNav} />
