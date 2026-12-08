@@ -52,7 +52,7 @@ export function StatCounter({ value, suffix = "", label }: { value: number; suff
           {suffix}
         </span>
       </p>
-      <p className="mt-3 max-w-[16ch] text-xs font-semibold tracking-[0.2em] text-balance text-white/80 uppercase">
+      <p className="mt-3 max-w-[16ch] text-xs font-semibold tracking-[0.2em] text-balance text-white/80 uppercase lg:max-w-none lg:whitespace-nowrap">
         {label}
       </p>
     </div>
