@@ -17,8 +17,12 @@ export async function Header() {
           <NavLinks items={mainNav} />
           <DonateButton variant="give" />
         </nav>
-        <div className="flex items-center gap-2 xl:hidden">
-          <DonateButton variant="give" size="sm" className="px-3.5 text-[0.6875rem] sm:px-5 sm:text-sm" />
+        <div className="flex items-center gap-1 xl:hidden">
+          <DonateButton
+            variant="give"
+            size="sm"
+            className="min-h-9 px-3.5 py-1.5 text-[0.6875rem] sm:min-h-11 sm:px-5 sm:py-2 sm:text-sm"
+          />
           <MobileNav items={mainNav} donateSlot={<DonateButton variant="give" fullWidth />} />
         </div>
       </Container>

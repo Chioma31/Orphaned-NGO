@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useId, useState, type ReactNode } from "react";
@@ -27,9 +27,13 @@ export function MobileNav({ items, donateSlot }: { items: readonly NavItem[]; do
         aria-expanded={open}
         aria-controls={drawerId}
         onClick={() => setOpen(true)}
-        className="grid size-11 place-items-center rounded-full text-slate transition-colors hover:bg-soft"
+        className="group grid size-10 place-items-center rounded-full transition-colors hover:bg-mint"
       >
-        <Menu aria-hidden="true" className="size-6" />
+        <span aria-hidden="true" className="flex w-5 flex-col items-end gap-[3px]">
+          <span className="h-0.5 w-5 rounded-full bg-slate transition-all duration-300 group-hover:bg-primary-dark" />
+          <span className="h-0.5 w-3.5 rounded-full bg-primary-dark transition-all duration-300 group-hover:w-5" />
+          <span className="h-0.5 w-4 rounded-full bg-slate transition-all duration-300 group-hover:w-5 group-hover:bg-primary-dark" />
+        </span>
       </button>
 
       <div
