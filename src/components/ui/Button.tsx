@@ -8,6 +8,8 @@ const base =
 const variants = {
   /** Teal fill: donate buttons and main calls to action. */
   primary: "bg-primary-dark text-white shadow-lg shadow-primary-dark/30 hover:-translate-y-px hover:brightness-95",
+  /** Warm orange fill: the "Give now" button, so it stands out from teal. */
+  give: "bg-give text-white shadow-lg shadow-give/30 hover:-translate-y-px hover:brightness-110",
   /** Translucent fill for dark backgrounds (hero, navy sections). */
   dark: "border border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20",
   /** White outline for navy backgrounds. */

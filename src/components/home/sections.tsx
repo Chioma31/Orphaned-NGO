@@ -71,9 +71,9 @@ export async function Hero() {
         </h1>
         <p className="mt-6 max-w-xl text-white/90">{settings.heroSubtitle}</p>
         <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-          <Button href="/projects">{en.hero.viewProjects}</Button>
-          <Button href="/contact" variant="dark">
-            {en.hero.contactUs}
+          <DonateButton label={en.hero.donate} variant="give" size="lg" />
+          <Button href="/contact?subject=volunteer" variant="dark" size="lg">
+            {en.hero.getInvolved}
           </Button>
         </div>
       </Container>

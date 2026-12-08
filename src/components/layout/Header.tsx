@@ -15,9 +15,12 @@ export async function Header() {
         <Logo line1={settings.wordmarkLine1} line2={settings.wordmarkLine2} logo={settings.logo} />
         <nav aria-label={en.header.mainNavLabel} className="hidden items-center gap-6 xl:flex 2xl:gap-8">
           <NavLinks items={mainNav} />
-          <DonateButton />
+          <DonateButton variant="give" />
         </nav>
-        <MobileNav items={mainNav} donateSlot={<DonateButton fullWidth />} />
+        <div className="flex items-center gap-2 xl:hidden">
+          <DonateButton variant="give" size="sm" />
+          <MobileNav items={mainNav} donateSlot={<DonateButton variant="give" fullWidth />} />
+        </div>
       </Container>
     </HeaderShell>
   );

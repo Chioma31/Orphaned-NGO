@@ -24,7 +24,7 @@ export default async function ImpactPage() {
       {stats.length > 0 ? (
         <section aria-label={en.impact.statsLabel} className="bg-navy py-14">
           <Container>
-            <ul className="grid grid-cols-2 gap-10 lg:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-10 lg:grid-cols-3">
               {stats.map((stat) => (
                 <li key={stat.id}>
                   <StatCounter value={stat.value} suffix={stat.suffix ?? ""} label={stat.label} />

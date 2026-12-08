@@ -29,11 +29,11 @@ export const site = {
     "A non-profit caring for orphaned, displaced and abused people with shelter, healing, education and love, without bias.",
   foundedYear: 2015,
   country: "Nigeria",
-  address: "12 Demo Close, Wuse II, Abuja, FCT, Nigeria",
+  address: "Wuse II, Abuja, FCT, Nigeria",
   email: "info@lovewithoutbias.example.org",
-  phone: "+234 800 000 0000",
+  phone: "+1 360 207 4793",
   /** Digits only, for tel: links. */
-  phoneHref: "+2348000000000",
+  phoneHref: "+13602074793",
   domain: "lovewithoutbias.example.org",
   officeHours: [
     { days: "Monday – Friday", hours: "9:00 – 17:00" },

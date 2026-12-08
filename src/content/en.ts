@@ -33,7 +33,7 @@ export const en = {
     homeLinkLabel: "home page",
   },
   donate: {
-    button: "Donate",
+    button: "Give now",
     buttonLong: "Donate Now",
     title: "Make a Donation",
     secure: "Secure payment by card",
@@ -111,7 +111,8 @@ export const en = {
   },
   hero: {
     since: "Since",
-    viewProjects: "View Our Projects",
+    donate: "Donate",
+    getInvolved: "Get Involved",
     contactUs: "Contact Us",
   },
   home: {
