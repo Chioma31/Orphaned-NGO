@@ -13,7 +13,7 @@ export function ProjectCard({ project, headingLevel = "h3" }: { project: Project
   const photos = (project.gallery?.length ?? 0) + 1;
   const href = `/projects/${project.slug}`;
   return (
-    <article className={cn(cardClass, "group relative flex h-full flex-col")}>
+    <article data-reveal-item="" className={cn(cardClass, "group relative flex h-full flex-col")}>
       <div className="flex flex-1 flex-col p-6">
         <Heading className="font-serif text-xl leading-snug font-semibold text-heading-teal">
           <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">

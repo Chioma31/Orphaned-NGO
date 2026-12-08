@@ -12,7 +12,7 @@ export function BlogCard({ post, headingLevel = "h3" }: { post: Post; headingLev
   const category = typeof post.category === "object" ? post.category : null;
   const href = `/blog/${post.slug}`;
   return (
-    <article className={cn(cardClass, "group relative flex h-full flex-col")}>
+    <article data-reveal-item="" className={cn(cardClass, "group relative flex h-full flex-col")}>
       <div className="relative aspect-[16/10] overflow-hidden bg-soft">
         <MediaImage
           media={post.coverImage}

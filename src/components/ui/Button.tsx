@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-bold uppercase tracking-button transition duration-200 disabled:pointer-events-none disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-bold uppercase tracking-button transition duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60";
 
 const variants = {
   /** Teal fill: donate buttons and main calls to action. */

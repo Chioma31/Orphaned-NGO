@@ -27,6 +27,28 @@
 
   --animate-fade-in: fade-in 400ms ease-out;
   --animate-marquee: marquee 40s linear infinite;
+  --animate-fade-up: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-hero-zoom: hero-zoom 12s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hero-zoom {
+    from {
+      transform: scale(1.08);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
 
   @keyframes fade-in {
     from {
@@ -62,6 +84,13 @@
       animation: fade-in linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 20%;
+    }
+
+    /* Cards and stats rise in one by one as each scrolls into view. */
+    [data-reveal-item] {
+      animation: fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
     }
   }
 }

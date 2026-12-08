@@ -41,7 +41,7 @@ export function StatCounter({ value, suffix = "", label }: { value: number; suff
   }, [value]);
 
   return (
-    <div ref={ref} className="flex h-full flex-col items-center text-center">
+    <div ref={ref} data-reveal-item="" className="flex h-full flex-col items-center text-center">
       <p className="font-serif text-4xl leading-none font-black whitespace-nowrap text-white tabular-nums sm:text-5xl">
         <span aria-hidden="true">
           {format.format(display)}

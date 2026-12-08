@@ -59,18 +59,22 @@ export async function Hero() {
   const settings = await getSettings();
   return (
     <section className="relative overflow-hidden bg-navy text-white">
-      <MediaImage media={settings.heroImage} size="hero" fill preload sizes="100vw" alt="" />
+      <div aria-hidden="true" className="absolute inset-0 motion-safe:animate-hero-zoom">
+        <MediaImage media={settings.heroImage} size="hero" fill preload sizes="100vw" alt="" />
+      </div>
       <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-navy/75 via-navy/60 to-navy/85" />
       <Container className="relative flex min-h-[560px] flex-col items-center justify-center py-24 text-center">
-        <p className="mb-6 rounded-full border border-primary px-4 py-1.5 text-[10px] font-semibold tracking-[0.3em] text-primary uppercase">
+        <p className="mb-6 rounded-full border border-primary px-4 py-1.5 text-[10px] font-semibold tracking-[0.3em] text-primary uppercase motion-safe:animate-fade-up">
           {en.hero.since} {settings.foundedYear}
         </p>
-        <h1 className="font-serif text-4xl leading-tight font-black sm:text-5xl lg:text-6xl">
+        <h1 className="font-serif text-4xl leading-tight font-black motion-safe:animate-fade-up motion-safe:[animation-delay:120ms] sm:text-5xl lg:text-6xl">
           <span className="block">{settings.heroLine1}</span>
           <span className="block text-primary">{settings.heroLine2}</span>
         </h1>
-        <p className="mt-6 max-w-xl text-white/90">{settings.heroSubtitle}</p>
-        <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+        <p className="mt-6 max-w-xl text-white/90 motion-safe:animate-fade-up motion-safe:[animation-delay:240ms]">
+          {settings.heroSubtitle}
+        </p>
+        <div className="mt-10 flex flex-col gap-4 motion-safe:animate-fade-up motion-safe:[animation-delay:360ms] sm:flex-row">
           <DonateButton label={en.hero.donate} variant="give" size="lg" />
           <Button href="/contact?subject=volunteer" variant="dark" size="lg">
             {en.hero.getInvolved}

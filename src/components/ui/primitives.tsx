@@ -119,8 +119,8 @@ export function IconTile({
 
 /** White rounded card with a hairline border and a soft shadow that rises on hover or focus. */
 export const cardClass =
-  "overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl focus-within:shadow-xl";
+  "overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-[box-shadow,translate] duration-300 hover:-translate-y-1 hover:shadow-xl focus-within:-translate-y-1 focus-within:shadow-xl [&_img]:transition-transform [&_img]:duration-700 hover:[&_img]:scale-105";
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn(cardClass, className)} {...props} />;
+  return <div data-reveal-item="" className={cn(cardClass, className)} {...props} />;
 }
