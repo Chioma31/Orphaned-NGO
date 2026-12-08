@@ -448,7 +448,7 @@ export const locations = [
 ];
 
 export const impactStats = [
-  { label: "naira raised so far", value: 50, suffix: "M+" },
+  { label: "amount raised so far", value: 50, suffix: "M+" },
   { label: "volunteers", value: 350, suffix: "+" },
   { label: "children cared for", value: 4800, suffix: "+" },
   { label: "survivors sheltered", value: 1200, suffix: "+" },

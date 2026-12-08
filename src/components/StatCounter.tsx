@@ -41,8 +41,8 @@ export function StatCounter({ value, suffix = "", label }: { value: number; suff
   }, [value]);
 
   return (
-    <div ref={ref} className="text-center">
-      <p className="font-serif text-4xl font-black text-white tabular-nums sm:text-5xl">
+    <div ref={ref} className="flex h-full flex-col items-center text-center">
+      <p className="font-serif text-4xl leading-none font-black whitespace-nowrap text-white tabular-nums sm:text-5xl">
         <span aria-hidden="true">
           {format.format(display)}
           {suffix}
@@ -52,7 +52,9 @@ export function StatCounter({ value, suffix = "", label }: { value: number; suff
           {suffix}
         </span>
       </p>
-      <p className="mt-2 text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">{label}</p>
+      <p className="mt-3 max-w-[16ch] text-xs font-semibold tracking-[0.2em] text-balance text-white/80 uppercase">
+        {label}
+      </p>
     </div>
   );
 }
