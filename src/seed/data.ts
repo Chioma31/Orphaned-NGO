@@ -111,7 +111,7 @@ export const projects: SeedProject[] = [
   p(
     "Camp Learning Spaces",
     "education",
-    "Kogi State",
+    "FCT Abuja",
     "2022-09",
     "2024-07",
     "Catch-up classes for children living in displacement camps.",
@@ -156,7 +156,7 @@ export const projects: SeedProject[] = [
   p(
     "Livelihoods for Displaced Parents",
     "economic-empowerment",
-    "Kogi State",
+    "FCT Abuja",
     "2019-03",
     "2020-12",
     "Training and grants so displaced parents can provide for their children.",
