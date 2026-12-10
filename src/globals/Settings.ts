@@ -128,6 +128,8 @@ export const Settings: GlobalConfig = {
                   label: "Preset amounts ($)",
                   type: "array",
                   maxRows: 6,
+                  // The form uses the fixed USD_PRESETS (content/options.ts) instead.
+                  admin: { hidden: true },
                   fields: [{ name: "amount", type: "number", required: true, min: 1 }],
                 },
                 {

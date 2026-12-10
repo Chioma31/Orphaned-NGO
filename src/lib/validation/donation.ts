@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { IN_KIND_CATEGORIES, keysOf } from "@/content/options";
 import { GATEWAYS } from "../payments/gateway";
 import { CURRENCIES, type Currency } from "../payments/money";
 import { email, optionalPhone, personName } from "./fields";
@@ -16,7 +17,10 @@ export function donationSchema(minNgn: number) {
   return z
     .object({
       type: z.enum(["one_time", "monthly"]),
+      kind: z.enum(["cash", "in_kind"]),
+      inKindCategory: z.enum(keysOf(IN_KIND_CATEGORIES)).nullable(),
       causeId: z.number().int().positive().nullable(),
+      fundraiserId: z.number().int().positive().nullable().optional(),
       name: personName,
       email,
       phone: optionalPhone,
@@ -25,6 +29,10 @@ export function donationSchema(minNgn: number) {
       amount: z.number({ error: "Please enter an amount." }).positive("Please enter an amount.").max(100_000_000),
       anonymous: z.boolean(),
       coverFee: z.boolean(),
+    })
+    .refine((data) => data.kind === "cash" || data.inKindCategory !== null, {
+      path: ["inKindCategory"],
+      error: "Please choose what your gift is for.",
     })
     .refine((data) => data.amount >= minimumAmount(data.currency, minNgn), {
       path: ["amount"],

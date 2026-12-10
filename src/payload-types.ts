@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     projects: Project;
+    fundraisers: Fundraiser;
     posts: Post;
     categories: Category;
     'advocacy-items': AdvocacyItem;
@@ -94,6 +95,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    fundraisers: FundraisersSelect<false> | FundraisersSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     'advocacy-items': AdvocacyItemsSelect<false> | AdvocacyItemsSelect<true>;
@@ -246,6 +248,7 @@ export interface Media {
    */
   alt: string;
   caption?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -283,6 +286,64 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * Fundraising campaigns shown on /fundraisers. Donations made on a fundraiser's page count towards it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fundraisers".
+ */
+export interface Fundraiser {
+  id: number;
+  title: string;
+  /**
+   * Used in the page address. Leave empty to generate it from the title.
+   */
+  slug?: string | null;
+  coverImage: number | Media;
+  /**
+   * Shown on the card.
+   */
+  summary: string;
+  /**
+   * The full story on the fundraiser's page.
+   */
+  story?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  goalAmount: number;
+  /**
+   * Money raised outside the website. Added to online donations.
+   */
+  offlineRaised?: number | null;
+  /**
+   * Supporters counted outside the website.
+   */
+  offlineDonors?: number | null;
+  /**
+   * Optional. Donations to this fundraiser also count towards this project.
+   */
+  project?: (number | null) | Project;
+  status: 'active' | 'ended';
+  endDate?: string | null;
+  /**
+   * Lower numbers are shown first.
+   */
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -585,6 +646,9 @@ export interface Donation {
    */
   cause?: (number | null) | Project;
   anonymous?: boolean | null;
+  kind: 'cash' | 'in_kind';
+  inKindCategory?: ('feeding' | 'clothing' | 'health' | 'education' | 'socials') | null;
+  fundraiser?: (number | null) | Fundraiser;
   payment?: {
     gateway?: string | null;
     /**
@@ -722,6 +786,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'projects';
         value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'fundraisers';
+        value: number | Fundraiser;
       } | null)
     | ({
         relationTo: 'posts';
@@ -869,6 +937,26 @@ export interface ProjectsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fundraisers_select".
+ */
+export interface FundraisersSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  coverImage?: T;
+  summary?: T;
+  story?: T;
+  goalAmount?: T;
+  offlineRaised?: T;
+  offlineDonors?: T;
+  project?: T;
+  status?: T;
+  endDate?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
@@ -942,6 +1030,7 @@ export interface LocationsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1116,6 +1205,9 @@ export interface DonationsSelect<T extends boolean = true> {
   type?: T;
   cause?: T;
   anonymous?: T;
+  kind?: T;
+  inKindCategory?: T;
+  fundraiser?: T;
   payment?:
     | T
     | {

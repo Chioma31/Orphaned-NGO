@@ -29,7 +29,7 @@ export const site = {
     "A non-profit caring for orphaned, displaced and abused people with shelter, healing, education and love, without bias.",
   foundedYear: 2015,
   country: "Nigeria",
-  address: "Wuse II, Abuja, FCT, Nigeria",
+  address: "Ring Rd 2, Abuja 9001101, Federal Capital Territory, Nigeria",
   email: "info@lovewithoutbias.example.org",
   phone: "+1 360 207 4793",
   /** Digits only, for tel: links. */

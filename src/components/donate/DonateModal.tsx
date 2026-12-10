@@ -30,7 +30,7 @@ export function DonateModal({ config }: { config: DonateConfig }) {
           type="button"
           onClick={close}
           aria-label={en.donate.close}
-          className="absolute top-4 right-4 grid size-11 place-items-center rounded-full text-muted hover:bg-soft hover:text-ink"
+          className="absolute top-4 right-4 z-10 grid size-11 place-items-center rounded-full bg-white/90 text-muted shadow-sm hover:bg-white hover:text-ink"
         >
           <X aria-hidden="true" className="size-5" />
         </button>

@@ -19,6 +19,8 @@ export interface DonateConfig {
 /** Values to pre-fill, e.g. a project's cause or a "Try again" after a failed payment. */
 export interface DonatePrefill {
   causeId?: number | null;
+  /** Give to a fundraiser; the form shows its photo and title instead of the cause list. */
+  fundraiser?: { id: number; title: string; imageUrl?: string | null } | null;
   amount?: number;
   currency?: Currency;
   type?: "one_time" | "monthly";

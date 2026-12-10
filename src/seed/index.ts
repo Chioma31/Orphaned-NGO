@@ -11,6 +11,7 @@ import config from "../payload.config";
 import * as data from "./data";
 import { bulletList, heading, paragraph, paragraphs, richText } from "./lexical";
 import { placeholderPng } from "./placeholders";
+import { seedFundraisers } from "./fundraisers";
 import { loadPhoto } from "./photos";
 
 const context = { disableRevalidate: true };
@@ -21,6 +22,7 @@ const adminOnly = process.argv.slice(2).includes("admin");
 
 /** Collections the seed fills, in an order that is safe to delete. */
 const SEEDED: CollectionSlug[] = [
+  "fundraisers",
   "posts",
   "categories",
   "projects",
@@ -292,7 +294,7 @@ async function seed(payload: Payload) {
         presetAmounts: [500, 1000, 2500, 5000, 10000].map((amount) => ({ amount })),
         minAmount: 100,
         usdEnabled: true,
-        usdPresetAmounts: [10, 25, 50, 100, 250].map((amount) => ({ amount })),
+        usdPresetAmounts: [50, 100, 200, 300, 500].map((amount) => ({ amount })),
       },
       analytics: { provider: "none" },
     },
@@ -342,6 +344,7 @@ try {
   }
   await seedAdmin(payload);
   await seed(payload);
+  await seedFundraisers(payload, (key) => createImage(payload, key), context);
   payload.logger.info("✔ Seed complete.");
   process.exit(0);
 } catch (error) {

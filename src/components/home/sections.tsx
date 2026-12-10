@@ -19,6 +19,7 @@ import type { ReactNode } from "react";
 import { AdvocacyPosterCard } from "@/components/cards/AdvocacyCards";
 import { BlogCard } from "@/components/cards/BlogCard";
 import { ProjectCard } from "@/components/cards/ProjectCard";
+import { FundraiserCard } from "@/components/fundraisers/FundraiserCard";
 import { DonateButton } from "@/components/layout/DonateButton";
 import { Carousel } from "@/components/media/Carousel";
 import { GalleryLightbox, type GalleryItem } from "@/components/media/GalleryLightbox";
@@ -28,7 +29,16 @@ import { Button } from "@/components/ui/Button";
 import { Container, Eyebrow, IconTile, LeadQuote, Section } from "@/components/ui/primitives";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { en } from "@/content/en";
-import { getAboutPage, getLatestPosts, getList, getProjects, getSettings } from "@/lib/data";
+import {
+  getAboutPage,
+  getFundraisers,
+  getFundraiserTotals,
+  getLatestPosts,
+  getList,
+  getProjects,
+  getRaisedByProject,
+  getSettings,
+} from "@/lib/data";
 import { telHref } from "@/lib/format";
 import { imageSource, type MediaRef } from "@/lib/media";
 import { cn } from "@/lib/utils";
@@ -213,6 +223,7 @@ export async function AdvocacyCarousel() {
 export async function LatestProjects() {
   const { docs } = await getProjects({ page: 1 });
   const projects = docs.slice(0, 6);
+  const raised = await getRaisedByProject(projects.filter((p) => p.acceptsDonations).map((p) => p.id));
   return (
     <Section tone="mint">
       <SectionHeading
@@ -223,7 +234,7 @@ export async function LatestProjects() {
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((project) => (
           <li key={project.id}>
-            <ProjectCard project={project} />
+            <ProjectCard project={project} raised={raised[project.id]} />
           </li>
         ))}
       </ul>
@@ -237,6 +248,36 @@ export async function LatestProjects() {
 }
 
 // S6 ─────────────────────────────────────────────────────────────────────────
+/** Up to three open fundraisers, after the projects. Hidden when none are open. */
+export async function FeaturedFundraisers() {
+  const fundraisers = (await getFundraisers({ status: "active" })).slice(0, 3);
+  if (fundraisers.length === 0) return null;
+  const totals = await getFundraiserTotals(
+    fundraisers.map(({ id, offlineRaised, offlineDonors }) => ({ id, offlineRaised, offlineDonors })),
+  );
+  return (
+    <Section>
+      <SectionHeading
+        eyebrow={en.fundraisers.eyebrow}
+        title={en.fundraisers.activeTitle}
+        subtitle={en.fundraisers.activeSubtitle}
+      />
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {fundraisers.map((fundraiser) => (
+          <li key={fundraiser.id}>
+            <FundraiserCard fundraiser={fundraiser} totals={totals[fundraiser.id]!} />
+          </li>
+        ))}
+      </ul>
+      <div className="mt-12 text-center">
+        <Button href="/fundraisers">
+          {en.fundraisers.all} <ArrowRight aria-hidden="true" className="size-4" />
+        </Button>
+      </div>
+    </Section>
+  );
+}
+
 export async function SuccessStories() {
   const stories = await getList("success-stories");
   if (stories.length === 0) return null;

@@ -1,4 +1,5 @@
 import "server-only";
+import { IN_KIND_CATEGORIES } from "@/content/options";
 import { ulid } from "ulid";
 import { env } from "@/env";
 import type { Donation } from "@/payload-types";
@@ -82,8 +83,17 @@ export async function startDonation(input: DonationInput) {
   if (input.type === "monthly" && !gateway.supportsMonthly) {
     throw new DonationError("Monthly donations are by card only. Please choose card.");
   }
-  const cause = input.causeId
-    ? await payload.findByID({ collection: "projects", id: input.causeId, depth: 0, disableErrors: true })
+  const fundraiser = input.fundraiserId
+    ? await payload.findByID({ collection: "fundraisers", id: input.fundraiserId, depth: 0, disableErrors: true })
+    : null;
+  if (input.fundraiserId && fundraiser?.status !== "active") {
+    throw new DonationError("This fundraiser has ended. Please choose another way to give.");
+  }
+  // A fundraiser tied to a project also counts towards that project.
+  const fundraiserProject = typeof fundraiser?.project === "object" ? fundraiser.project?.id : fundraiser?.project;
+  const causeId = input.causeId ?? fundraiserProject ?? null;
+  const cause = causeId
+    ? await payload.findByID({ collection: "projects", id: causeId, depth: 0, disableErrors: true })
     : null;
   if (input.causeId && !cause?.acceptsDonations) throw new DonationError("Please choose another cause.");
 
@@ -105,6 +115,9 @@ export async function startDonation(input: DonationInput) {
       type: input.type,
       cause: cause?.id,
       anonymous: input.anonymous,
+      kind: input.kind,
+      inKindCategory: input.kind === "in_kind" ? input.inKindCategory : null,
+      fundraiser: fundraiser?.id,
       payment: { gateway: gateway.name },
     },
     overrideAccess: true,
@@ -117,7 +130,7 @@ export async function startDonation(input: DonationInput) {
       amount: amount + fee,
       currency: input.currency,
       monthly: input.type === "monthly",
-      description: `${input.type === "monthly" ? "Monthly donation" : "Donation"} to ${site.name}: ${cause?.title ?? "Where needed most"}`,
+      description: `${input.type === "monthly" ? "Monthly donation" : "Donation"} to ${site.name}: ${fundraiser?.title ?? cause?.title ?? "Where needed most"}${input.kind === "in_kind" && input.inKindCategory ? ` (in kind: ${IN_KIND_CATEGORIES[input.inKindCategory]})` : ""}`,
       returnUrl: `${env.NEXT_PUBLIC_SITE_URL}/api/donations/verify?reference=${reference}`,
       cancelUrl: `${env.NEXT_PUBLIC_SITE_URL}/donate/failed?ref=${reference}`,
     });
@@ -194,6 +207,9 @@ async function recordRenewal(gateway: GatewayName, action: Extract<WebhookAction
       type: "monthly",
       cause: original.cause,
       anonymous: original.anonymous,
+      kind: original.kind,
+      inKindCategory: original.inKindCategory,
+      fundraiser: original.fundraiser,
       payment: { ...paymentDetails(original, action.tx), gateway, providerRef: action.reference },
     },
     depth: 1,

@@ -3,6 +3,7 @@ import {
   AdvocacyCarousel,
   CoreValues,
   Documentaries,
+  FeaturedFundraisers,
   GalleryGrid,
   GetInvolved,
   HeadOffice,
@@ -27,6 +28,7 @@ export default async function HomePage() {
       <AboutPreview />
       <AdvocacyCarousel />
       <LatestProjects />
+      <FeaturedFundraisers />
       <SuccessStories />
       <LatestPosts />
       <Documentaries />

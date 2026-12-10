@@ -20,6 +20,7 @@ import {
 } from "./collections/content";
 import { Media } from "./collections/Media";
 import { Posts } from "./collections/Posts";
+import { Fundraisers } from "./collections/Fundraisers";
 import { Projects } from "./collections/Projects";
 import { ContactMessages, Donations, PaymentEvents, Subscribers } from "./collections/records";
 import { Users } from "./collections/Users";
@@ -43,6 +44,7 @@ export default buildConfig({
   collections: [
     // Content
     Projects,
+    Fundraisers,
     Posts,
     Categories,
     AdvocacyItems,

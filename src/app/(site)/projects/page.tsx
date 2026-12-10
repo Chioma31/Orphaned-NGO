@@ -7,7 +7,7 @@ import { buildHref, Pagination } from "@/components/ui/Pagination";
 import { Container } from "@/components/ui/primitives";
 import { en } from "@/content/en";
 import { THEMATIC_AREAS } from "@/content/options";
-import { getProjectLocations, getProjects } from "@/lib/data";
+import { getProjectLocations, getProjects, getRaisedByProject } from "@/lib/data";
 import { firstParam, parsePage } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -103,6 +103,7 @@ async function ProjectResults({ searchParams }: { searchParams?: SearchParams })
   const area = firstParam(params.area);
   const location = firstParam(params.location);
   const result = await getProjects({ page, status, area, location });
+  const raised = await getRaisedByProject(result.docs.filter((p) => p.acceptsDonations).map((p) => p.id));
   const isFallback = searchParams === undefined;
 
   return (
@@ -114,7 +115,7 @@ async function ProjectResults({ searchParams }: { searchParams?: SearchParams })
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {result.docs.map((project) => (
             <li key={project.id}>
-              <ProjectCard project={project} headingLevel="h2" />
+              <ProjectCard project={project} headingLevel="h2" raised={raised[project.id]} />
             </li>
           ))}
         </ul>

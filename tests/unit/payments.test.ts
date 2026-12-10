@@ -85,6 +85,8 @@ describe("donation validation", () => {
   const schema = donationSchema(100);
   const valid = {
     type: "one_time",
+    kind: "cash",
+    inKindCategory: null,
     causeId: null,
     name: "Ada Obi",
     email: "ada@example.org",
@@ -107,6 +109,11 @@ describe("donation validation", () => {
     expect(schema.safeParse({ ...valid, currency: "EUR" }).success).toBe(false);
     expect(schema.safeParse({ ...valid, type: "weekly" }).success).toBe(false);
     expect(schema.safeParse({ ...valid, method: "paystack" }).success).toBe(false);
+  });
+  it("requires a category for in-kind gifts", () => {
+    expect(schema.safeParse({ ...valid, kind: "in_kind" }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, kind: "in_kind", inKindCategory: "clothing" }).success).toBe(true);
+    expect(schema.safeParse({ ...valid, kind: "in_kind", inKindCategory: "toys" }).success).toBe(false);
   });
 });
 

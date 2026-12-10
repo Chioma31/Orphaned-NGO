@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { editors, finance, hiddenUnlessEditor, hiddenUnlessFinance, nobody, superAdmins } from "../access";
-import { CONTACT_SUBJECTS, toOptions } from "../content/options";
+import { CONTACT_SUBJECTS, IN_KIND_CATEGORIES, toOptions } from "../content/options";
 import { revalidateCollection } from "../hooks/revalidate";
 
 /*
@@ -106,6 +106,36 @@ export const Donations: CollectionConfig = {
           admin: { readOnly: true, description: "Empty means “Where needed most”." },
         },
         { name: "anonymous", type: "checkbox", defaultValue: false, admin: { readOnly: true } },
+      ],
+    },
+    {
+      type: "row",
+      fields: [
+        {
+          name: "kind",
+          label: "Gift",
+          type: "select",
+          required: true,
+          defaultValue: "cash",
+          options: [
+            { value: "cash", label: "In cash" },
+            { value: "in_kind", label: "In kind" },
+          ],
+          admin: { readOnly: true },
+        },
+        {
+          name: "inKindCategory",
+          label: "In-kind category",
+          type: "select",
+          options: toOptions(IN_KIND_CATEGORIES),
+          admin: { readOnly: true, condition: (data) => data?.kind === "in_kind" },
+        },
+        {
+          name: "fundraiser",
+          type: "relationship",
+          relationTo: "fundraisers",
+          admin: { readOnly: true },
+        },
       ],
     },
     {

@@ -435,7 +435,7 @@ export const partners = ["Elrha", "GBV AoR", "Malteser International", "UNFPA", 
 export const locations = [
   {
     name: "FCT Abuja (Head Office)",
-    address: "Wuse II, Abuja, FCT",
+    address: "Ring Rd 2, Abuja 9001101, Federal Capital Territory, Nigeria",
     phone: "+1 360 207 4793",
     isHq: true,
   },

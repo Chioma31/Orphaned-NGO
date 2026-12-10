@@ -2,12 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Lock } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { ariaFor, Field, FormError, inputClass, labelClass, SubmitButton } from "@/components/forms/fields";
 import { AccentBar } from "@/components/ui/primitives";
 import { en } from "@/content/en";
+import { IN_KIND_CATEGORIES, type InKindCategory } from "@/content/options";
 import { postJson } from "@/lib/fetch";
 import type { GatewayName } from "@/lib/payments/gateway";
 import { feeToCover, formatMoney, toMinor, type Currency } from "@/lib/payments/money";
@@ -89,6 +91,9 @@ export function DonateForm({
     resolver: zodResolver(donationSchema(config.minAmount)),
     defaultValues: {
       type: prefill.type ?? "one_time",
+      kind: "cash",
+      inKindCategory: null,
+      fundraiserId: prefill.fundraiser?.id ?? null,
       causeId: prefill.causeId ?? null,
       // Most donors give in dollars, so USD is the default whenever it is enabled.
       currency: prefill.currency ?? (config.usdEnabled ? "USD" : "NGN"),
@@ -105,9 +110,9 @@ export function DonateForm({
     const id = Number(value);
     if (causeFromQuery && config.causes.some((cause) => cause.id === id)) setValue("causeId", id);
   });
-  const [type, currency, amount, coverFee, method] = useWatch({
+  const [type, currency, amount, coverFee, method, kind, inKindCategory] = useWatch({
     control,
-    name: ["type", "currency", "amount", "coverFee", "method"],
+    name: ["type", "currency", "amount", "coverFee", "method", "kind", "inKindCategory"],
   });
 
   // Only offer methods that can take this currency and donation type.
@@ -141,6 +146,29 @@ export function DonateForm({
           {t.testMode}
         </p>
       ) : null}
+      {prefill.fundraiser ? (
+        <p className="mb-5 rounded-xl bg-soft px-4 py-3 text-center text-sm text-slate">
+          {t.supporting} <strong className="text-ink">{prefill.fundraiser.title}</strong>
+        </p>
+      ) : (
+        <div className="relative mb-6 h-36 overflow-hidden rounded-2xl sm:h-40">
+          <Image
+            src="/images/donate/banner.webp"
+            alt={t.bannerAlt}
+            fill
+            sizes="(min-width: 640px) 400px, 90vw"
+            className="object-cover"
+            priority
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/20 to-transparent"
+          />
+          <p className="absolute inset-x-4 bottom-3 font-serif text-base leading-snug font-semibold text-white">
+            {t.bannerText}
+          </p>
+        </div>
+      )}
       <h2 className="text-center font-serif text-2xl font-black text-ink uppercase">{t.title}</h2>
       <AccentBar center className="mt-3" />
       <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted">
@@ -166,20 +194,100 @@ export function DonateForm({
             onChange={(value) => setValue("type", value)}
           />
 
-          <Field id="donate-cause" label={t.cause}>
-            <select
-              {...ariaFor("donate-cause")}
-              className={inputClass}
-              {...register("causeId", { setValueAs: (v: string) => (v === "" || v === null ? null : Number(v)) })}
-            >
-              <option value="">{t.whereNeeded}</option>
-              {config.causes.map((cause) => (
-                <option key={cause.id} value={cause.id}>
-                  {cause.title}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <Segmented
+            label={t.kind}
+            value={kind}
+            options={[
+              ["cash", t.inCash],
+              ["in_kind", t.inKind],
+            ]}
+            onChange={(value) => {
+              setValue("kind", value);
+              if (value === "cash") setValue("inKindCategory", null);
+            }}
+          />
+
+          {kind === "in_kind" ? (
+            <fieldset>
+              <legend className={labelClass}>{t.inKindCategory}</legend>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {(Object.entries(IN_KIND_CATEGORIES) as [InKindCategory, string][]).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={inKindCategory === value}
+                    onClick={() => setValue("inKindCategory", value, { shouldValidate: true })}
+                    className={cn(
+                      "group overflow-hidden rounded-xl border-2 text-left transition",
+                      inKindCategory === value
+                        ? "border-primary-dark ring-2 ring-primary-dark/30"
+                        : "border-transparent hover:border-primary-dark/50",
+                    )}
+                  >
+                    <span className="relative block h-20">
+                      <Image
+                        src={`/images/donate/${value}.webp`}
+                        alt=""
+                        fill
+                        sizes="140px"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </span>
+                    <span
+                      className={cn(
+                        "block px-2 py-1.5 text-center text-sm font-semibold",
+                        inKindCategory === value ? "bg-primary-dark text-white" : "bg-soft text-slate",
+                      )}
+                    >
+                      {label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className={cn("mt-1.5 text-xs", errors.inKindCategory ? "text-red-700" : "text-muted")}>
+                {errors.inKindCategory?.message ?? t.inKindNote}
+              </p>
+            </fieldset>
+          ) : null}
+
+          {prefill.fundraiser ? null : (
+            <Field id="donate-cause" label={t.cause}>
+              <select
+                {...ariaFor("donate-cause")}
+                className={inputClass}
+                {...register("causeId", { setValueAs: (v: string) => (v === "" || v === null ? null : Number(v)) })}
+              >
+                <option value="">{t.whereNeeded}</option>
+                {config.causes.map((cause) => (
+                  <option key={cause.id} value={cause.id}>
+                    {cause.title}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+
+          {config.usdEnabled ? (
+            <Segmented<Currency>
+              label={t.currency}
+              value={currency}
+              options={[
+                ["USD", "$ USD"],
+                ["NGN", "₦ NGN"],
+              ]}
+              onChange={(value) => setValue("currency", value)}
+            />
+          ) : null}
+
+          <AmountPicker
+            currency={currency}
+            presets={currency === "NGN" ? config.presets : config.usdPresets}
+            minimum={minimumAmount(currency, config.minAmount)}
+            value={amount}
+            error={errors.amount?.message}
+            onPick={(value) => setValue("amount", value, { shouldValidate: Number.isFinite(value) })}
+            inputProps={register("amount", { valueAsNumber: true })}
+          />
 
           <Field id="donate-name" label={t.name} error={errors.name?.message} required>
             <input
@@ -207,28 +315,6 @@ export function DonateForm({
               {...register("phone")}
             />
           </Field>
-
-          {config.usdEnabled ? (
-            <Segmented<Currency>
-              label={t.currency}
-              value={currency}
-              options={[
-                ["USD", "$ USD"],
-                ["NGN", "₦ NGN"],
-              ]}
-              onChange={(value) => setValue("currency", value)}
-            />
-          ) : null}
-
-          <AmountPicker
-            currency={currency}
-            presets={currency === "NGN" ? config.presets : config.usdPresets}
-            minimum={minimumAmount(currency, config.minAmount)}
-            value={amount}
-            error={errors.amount?.message}
-            onPick={(value) => setValue("amount", value, { shouldValidate: true })}
-            inputProps={register("amount", { valueAsNumber: true })}
-          />
 
           {methods.length > 1 ? (
             <Segmented<GatewayName>

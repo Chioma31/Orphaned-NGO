@@ -27,6 +27,7 @@
     "seed:admin": "payload run src/seed/index.ts admin",
     "seed": "payload run src/seed/index.ts",
     "seed:reset": "payload run src/seed/index.ts reset",
+    "seed:fundraisers": "payload run src/seed/add-fundraisers.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

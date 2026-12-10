@@ -190,6 +190,108 @@ export async function getRaisedForProject(projectId: number): Promise<number> {
   return docs.reduce((sum, d) => sum + d.amount, 0);
 }
 
+/** Successful NGN donations per project, in kobo, for the progress bars on project cards. */
+export async function getRaisedByProject(projectIds: number[]): Promise<Record<number, number>> {
+  "use cache";
+  cached("donations");
+  if (projectIds.length === 0) return {};
+  const payload = await getPayload();
+  const { docs } = await payload.find({
+    collection: "donations",
+    where: { cause: { in: projectIds }, status: { equals: "successful" }, currency: { equals: "NGN" } },
+    select: { amount: true, cause: true },
+    pagination: false,
+    depth: 0,
+  });
+  const totals: Record<number, number> = {};
+  for (const d of docs) {
+    const id = typeof d.cause === "object" ? d.cause?.id : d.cause;
+    if (id) totals[id] = (totals[id] ?? 0) + d.amount;
+  }
+  return totals;
+}
+
+// ─── Fundraisers ────────────────────────────────────────────────────────────
+
+/** Raised (in cents) and supporters for a fundraiser: online USD donations plus the offline figures. */
+export interface FundraiserTotals {
+  raised: number;
+  donors: number;
+}
+
+export async function getFundraisers({ status }: { status?: "active" | "ended" } = {}) {
+  "use cache";
+  cached("fundraisers", "media");
+  const payload = await getPayload();
+  const { docs } = await payload.find({
+    collection: "fundraisers",
+    where: status ? { status: { equals: status } } : undefined,
+    sort: ["sortOrder", "-createdAt"],
+    pagination: false,
+    depth: 1,
+  });
+  return docs;
+}
+
+export async function getFundraiserBySlug(slug: string) {
+  "use cache";
+  cached("fundraisers", "media", "projects");
+  const payload = await getPayload();
+  const { docs } = await payload.find({
+    collection: "fundraisers",
+    where: { slug: { equals: slug } },
+    limit: 1,
+    depth: 1,
+  });
+  return docs[0] ?? null;
+}
+
+export async function getFundraiserSlugs() {
+  "use cache";
+  cached("fundraisers");
+  const payload = await getPayload();
+  const { docs } = await payload.find({
+    collection: "fundraisers",
+    select: { slug: true },
+    pagination: false,
+    depth: 0,
+  });
+  return docs.flatMap((doc) => (doc.slug ? [doc.slug] : []));
+}
+
+/** Totals for several fundraisers at once, keyed by id. */
+export async function getFundraiserTotals(
+  fundraisers: { id: number; offlineRaised?: number | null; offlineDonors?: number | null }[],
+): Promise<Record<number, FundraiserTotals>> {
+  "use cache";
+  cached("donations", "fundraisers");
+  const totals: Record<number, FundraiserTotals> = {};
+  for (const f of fundraisers) {
+    totals[f.id] = { raised: Math.round((f.offlineRaised ?? 0) * 100), donors: f.offlineDonors ?? 0 };
+  }
+  if (fundraisers.length === 0) return totals;
+  const payload = await getPayload();
+  const { docs } = await payload.find({
+    collection: "donations",
+    where: {
+      fundraiser: { in: fundraisers.map((f) => f.id) },
+      status: { equals: "successful" },
+      currency: { equals: "USD" },
+    },
+    select: { amount: true, fundraiser: true },
+    pagination: false,
+    depth: 0,
+  });
+  for (const d of docs) {
+    const id = typeof d.fundraiser === "object" ? d.fundraiser?.id : d.fundraiser;
+    const entry = id ? totals[id] : undefined;
+    if (!entry) continue;
+    entry.raised += d.amount;
+    entry.donors += 1;
+  }
+  return totals;
+}
+
 // ─── Blog ───────────────────────────────────────────────────────────────────
 
 export async function getPosts({ page = 1, category }: { page?: number; category?: string } = {}) {
