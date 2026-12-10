@@ -22,7 +22,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     // Images uploaded through the Payload media collection.
-    localPatterns: [{ pathname: "/api/media/file/**" }],
+    // Plus the fixed photos in public/images (donate form, fundraisers header).
+    localPatterns: [{ pathname: "/api/media/file/**" }, { pathname: "/images/**" }],
     // YouTube thumbnails for the documentaries section.
     remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" }],
   },
