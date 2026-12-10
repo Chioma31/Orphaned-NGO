@@ -54,11 +54,21 @@ Deploys then run `pnpm migrate` before the build. On Vercel this is already set 
    3. Deploy. The build runs the migrations, then `next build`.
    4. The daily cron job (06:00 UTC; Vercel Hobby allows only daily) in `vercel.json` (it re-checks pending donations) is registered automatically. Vercel sends `CRON_SECRET` with each call.
 4. **First admin and content:** from your machine, with the production variables in a local `.env.production`, run:
+
    ```bash
    set -a; . ./.env.production; set +a
    pnpm seed          # creates the admin and demo content
    ```
+
    Then sign in at `https://<your-domain>/admin`, **change the admin password**, and replace the demo content.
+
+   > **Seeding a live site: read this first.**
+   >
+   > - `pnpm seed:reset` deletes all site content **and its image files in the bucket**, then reloads the demo content. Team edits in the admin are lost, and the site settings go back to the defaults (analytics off).
+   > - Every `payload.create`/`payload.update` that uploads a file must get its **own** `context` object (`context: { ...context }`), never one shared object. The storage plugin keeps the uploaded file on `req.context`; with a shared object, every upload after the first creates the media record but never writes the file to the bucket, and the seed still reports success. (Fixed in `src/seed/index.ts` and `src/seed/add-fundraisers.ts` on 10 Dec 2026, after it broke every image on the live site.)
+   > - After seeding, check the images really are in the bucket: open `https://<your-domain>/api/media?limit=100`, then load a few of the `url`s. Each must return the image, not a 404.
+   > - The seed does not clear the site's page cache. **Redeploy** afterwards, or pages keep showing old content and old image addresses.
+
 5. **Domain and SSL:** in Vercel, open _Settings → Domains_, add your domain and set the DNS records it shows you. Vercel issues the SSL certificate automatically.
 
 ---

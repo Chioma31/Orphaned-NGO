@@ -57,7 +57,9 @@ async function createImage(payload: Payload, key: string, ..._args: unknown[]): 
       collection: "media",
       data: { alt: photo.alt },
       file: { data: photo.data, mimetype: photo.mimetype, name: photo.name, size: photo.data.length },
-      context,
+      // A fresh object per upload: the storage plugin keeps the file on req.context,
+      // so a shared one makes every later upload skip the bucket.
+      context: { ...context },
     });
     uploaded.set(photo.file, doc.id);
     return doc.id;
@@ -68,7 +70,7 @@ async function createImage(payload: Payload, key: string, ..._args: unknown[]): 
     collection: "media",
     data: { alt: "Placeholder image" },
     file: { data: png, mimetype: "image/png", name: "placeholder.png", size: png.length },
-    context,
+    context: { ...context },
   });
   placeholderId = doc.id;
   return doc.id;

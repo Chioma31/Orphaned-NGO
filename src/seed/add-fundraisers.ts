@@ -27,7 +27,8 @@ async function imageFor(key: string): Promise<number> {
     data: { alt: photo.alt },
     file: { data: photo.data, mimetype: photo.mimetype, name: photo.name, size: photo.data.length },
     overrideAccess: true,
-    context,
+    // Fresh per upload, see createImage in index.ts.
+    context: { ...context },
   });
   return doc.id;
 }
