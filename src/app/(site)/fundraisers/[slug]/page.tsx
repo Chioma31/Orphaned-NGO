@@ -106,7 +106,7 @@ export default async function FundraiserPage({ params }: PageProps<"/fundraisers
             </div>
           </div>
 
-          <aside className="lg:sticky lg:top-24">
+          <aside id="donate" className="scroll-mt-24 lg:sticky lg:top-24">
             <div className="rounded-[2rem] bg-white p-6 shadow-xl ring-1 ring-border sm:p-8">
               <div className="hidden lg:block">
                 <GoalBar raised={totals.raised} goal={goal} currency="USD" />

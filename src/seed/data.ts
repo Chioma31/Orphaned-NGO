@@ -441,7 +441,6 @@ export const locations = [
   },
   { name: "Lagos State", address: "Yaba, Lagos", phone: "+1 360 207 4793" },
   { name: "Kano State", address: "Kano", phone: "+1 360 207 4793" },
-  { name: "Kogi State", address: "Lokoja", phone: "+1 360 207 4793" },
   { name: "Enugu State", address: "Enugu", phone: "+1 360 207 4793" },
   { name: "Rivers State", address: "Port Harcourt", phone: "+1 360 207 4793" },
   { name: "Plateau State", address: "Jos", phone: "+1 360 207 4793" },

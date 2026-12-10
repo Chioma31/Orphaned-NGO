@@ -58,17 +58,19 @@ export function FundraiserCard({
         <p className="mt-2 mb-5 inline-flex items-center gap-1.5 text-xs text-muted">
           <Users aria-hidden="true" className="size-3.5" /> {t.supporters(totals.donors)}
         </p>
-        <span
-          aria-hidden="true"
+        {/* A real link above the card-wide one; "Give Now" jumps straight to the donate form. */}
+        <Link
+          href={`/fundraisers/${fundraiser.slug}${active ? "#donate" : ""}`}
+          aria-label={`${active ? t.giveNow : t.readStory}: ${fundraiser.title}`}
           className={cn(
-            "mt-auto inline-flex min-h-11 translate-y-0 items-center justify-center rounded-full text-sm font-semibold transition",
+            "relative z-10 mt-auto inline-flex min-h-11 items-center justify-center rounded-full text-sm font-semibold transition",
             active
-              ? "bg-primary-dark text-white group-hover:bg-primary"
-              : "border border-border text-slate group-hover:border-primary-dark",
+              ? "bg-primary-dark text-white hover:bg-primary"
+              : "border border-border text-slate hover:border-primary-dark",
           )}
         >
           {active ? t.giveNow : t.readStory}
-        </span>
+        </Link>
       </div>
     </article>
   );
