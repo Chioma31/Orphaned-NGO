@@ -283,6 +283,7 @@ export const en = {
     address: "Address",
     email: "Email",
     phone: "Phone",
+    whatsapp: "WhatsApp",
     followUs: "Follow Us",
     officeHours: "Office Hours",
     locationsEyebrow: "Find Us",

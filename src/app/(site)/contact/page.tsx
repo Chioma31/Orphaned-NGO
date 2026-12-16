@@ -1,4 +1,4 @@
-import { Clock, Mail, MapPin, Navigation, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, MessageCircle, Navigation } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ContactForm } from "@/components/forms/ContactForm";
@@ -8,7 +8,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { en } from "@/content/en";
 import { getList, getSettings } from "@/lib/data";
-import { telHref } from "@/lib/format";
+import { telHref, whatsappHref } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: en.contact.title,
@@ -53,8 +53,13 @@ export default async function ContactPage() {
                   {settings.email}
                 </a>
               </InfoRow>
-              <InfoRow icon={<Phone aria-hidden="true" />} label={en.contact.phone}>
-                <a href={telHref(settings.phone)} className="text-primary-dark hover:underline">
+              <InfoRow icon={<MessageCircle aria-hidden="true" />} label={en.contact.whatsapp}>
+                <a
+                  href={whatsappHref(settings.phone)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary-dark hover:underline"
+                >
                   {settings.phone}
                 </a>
               </InfoRow>

@@ -34,7 +34,7 @@ export const projects: SeedProject[] = [
   p(
     "Safe Haven Children's Home",
     "crisis-response",
-    "FCT Abuja",
+    "Nigeria",
     "2025-03",
     undefined,
     "A safe, loving home for orphaned children with meals, schooling and care.",
@@ -44,7 +44,7 @@ export const projects: SeedProject[] = [
   p(
     "Survivor Shelter and Healing",
     "gbv",
-    "Lagos State",
+    "Ghana",
     "2024-09",
     undefined,
     "Emergency shelter, medical care and counselling for survivors of abuse.",
@@ -54,7 +54,7 @@ export const projects: SeedProject[] = [
   p(
     "Displaced Families Relief",
     "crisis-response",
-    "Plateau State",
+    "South Africa",
     "2024-01",
     undefined,
     "Food, shelter kits and trauma support for families forced from their homes.",
@@ -64,7 +64,7 @@ export const projects: SeedProject[] = [
   p(
     "Back to School for Orphans",
     "education",
-    "Kano State",
+    "Brazil",
     "2025-06",
     undefined,
     "Fees, uniforms and mentoring so orphaned children stay in school.",
@@ -74,7 +74,7 @@ export const projects: SeedProject[] = [
   p(
     "Trauma Counselling Network",
     "health",
-    "Enugu State",
+    "Sri Lanka",
     "2025-01",
     undefined,
     "Trained counsellors helping abused and displaced children heal.",
@@ -84,7 +84,7 @@ export const projects: SeedProject[] = [
   p(
     "Foster Family Programme",
     "advocacy",
-    "Rivers State",
+    "Philippines",
     "2024-05",
     undefined,
     "Placing orphaned children with screened, supported foster families.",
@@ -93,7 +93,7 @@ export const projects: SeedProject[] = [
   p(
     "Skills for Young Survivors",
     "economic-empowerment",
-    "Lagos State",
+    "Nigeria",
     "2023-03",
     undefined,
     "Vocational training and start-up kits for young people rebuilding their lives.",
@@ -102,7 +102,7 @@ export const projects: SeedProject[] = [
   p(
     "Child Protection Helpline",
     "gbv",
-    "FCT Abuja",
+    "Ghana",
     "2022-02",
     "2024-12",
     "A free line for reporting abuse and getting urgent help for children.",
@@ -111,7 +111,7 @@ export const projects: SeedProject[] = [
   p(
     "Camp Learning Spaces",
     "education",
-    "FCT Abuja",
+    "South Africa",
     "2022-09",
     "2024-07",
     "Catch-up classes for children living in displacement camps.",
@@ -120,7 +120,7 @@ export const projects: SeedProject[] = [
   p(
     "Nutrition for Orphans",
     "health",
-    "Kano State",
+    "Brazil",
     "2021-06",
     "2023-05",
     "Nutrition screening and meals for orphaned and vulnerable children.",
@@ -129,7 +129,7 @@ export const projects: SeedProject[] = [
   p(
     "Reuniting Displaced Families",
     "crisis-response",
-    "Plateau State",
+    "Sri Lanka",
     "2021-01",
     "2022-12",
     "Tracing and reuniting children separated from their families by conflict.",
@@ -138,7 +138,7 @@ export const projects: SeedProject[] = [
   p(
     "Legal Aid for Abuse Survivors",
     "gbv",
-    "Enugu State",
+    "Philippines",
     "2020-04",
     "2022-03",
     "Free legal advice and representation for survivors of abuse.",
@@ -147,7 +147,7 @@ export const projects: SeedProject[] = [
   p(
     "Orphan Health Clinic Days",
     "health",
-    "Rivers State",
+    "Nigeria",
     "2020-01",
     "2021-06",
     "Free check-ups, vaccines and medicine for children in care homes.",
@@ -156,7 +156,7 @@ export const projects: SeedProject[] = [
   p(
     "Livelihoods for Displaced Parents",
     "economic-empowerment",
-    "FCT Abuja",
+    "Ghana",
     "2019-03",
     "2020-12",
     "Training and grants so displaced parents can provide for their children.",
@@ -165,7 +165,7 @@ export const projects: SeedProject[] = [
   p(
     "Community Child Protection",
     "advocacy",
-    "Lagos State",
+    "South Africa",
     "2018-05",
     "2019-10",
     "Community watch groups that spot and report abuse early.",
@@ -174,7 +174,7 @@ export const projects: SeedProject[] = [
   p(
     "Early Learning for Orphans",
     "education",
-    "FCT Abuja",
+    "Brazil",
     "2017-09",
     "2019-07",
     "Early learning centres giving young orphans a strong start.",
@@ -183,7 +183,7 @@ export const projects: SeedProject[] = [
   p(
     "Psychosocial Support in Camps",
     "health",
-    "Plateau State",
+    "Sri Lanka",
     "2016-06",
     "2018-05",
     "Play therapy and counselling for children who witnessed violence.",
@@ -192,7 +192,7 @@ export const projects: SeedProject[] = [
   p(
     "Shelter Repairs for Displaced Families",
     "crisis-response",
-    "Kano State",
+    "Philippines",
     "2016-01",
     "2016-12",
     "Blankets, clothing and shelter repairs for displaced families.",
@@ -201,7 +201,7 @@ export const projects: SeedProject[] = [
   p(
     "Founding Outreach",
     "advocacy",
-    "FCT Abuja",
+    "Nigeria",
     "2015-04",
     "2016-03",
     "Our first year: finding and helping orphaned and abused children in three communities.",
@@ -432,18 +432,17 @@ export const galleryCaptions = [
 
 export const partners = ["Elrha", "GBV AoR", "Malteser International", "UNFPA", "WRAPA"];
 
-export const locations = [
+export const locations: { name: string; address: string; isHq?: boolean }[] = [
+  { name: "United States", address: "6624 89th Street\nLubbock, TX 79424-0000\nUnited States" },
   {
-    name: "FCT Abuja (Head Office)",
-    address: "Ring Rd 2, Abuja 9001101, Federal Capital Territory, Nigeria",
-    phone: "+1 360 207 4793",
+    name: "Nigeria (Head Office)",
+    address: "Ring Rd 2, Abuja 9001101\nFederal Capital Territory, Nigeria",
     isHq: true,
   },
-  { name: "Lagos State", address: "Yaba, Lagos", phone: "+1 360 207 4793" },
-  { name: "Kano State", address: "Kano", phone: "+1 360 207 4793" },
-  { name: "Enugu State", address: "Enugu", phone: "+1 360 207 4793" },
-  { name: "Rivers State", address: "Port Harcourt", phone: "+1 360 207 4793" },
-  { name: "Plateau State", address: "Jos", phone: "+1 360 207 4793" },
+  {
+    name: "Brazil",
+    address: "8128 Joanir Lemes Paes de Proença Street, Orleans neighborhood\nVilhena, RO, 76985-822\nBrazil",
+  },
 ];
 
 export const impactStats = [

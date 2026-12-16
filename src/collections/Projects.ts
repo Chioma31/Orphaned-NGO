@@ -43,7 +43,7 @@ export const Projects: CollectionConfig = {
         },
       ],
     },
-    { name: "location", label: "Location / state", type: "text", required: true },
+    { name: "location", label: "Country", type: "text", required: true },
     {
       name: "status",
       type: "select",

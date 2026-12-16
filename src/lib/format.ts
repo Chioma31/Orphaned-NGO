@@ -32,6 +32,11 @@ export function firstParam(value: string | string[] | undefined): string | undef
   return raw?.trim() || undefined;
 }
 
+/** WhatsApp chat link for a display phone number ("+1 360 207 4793" → "https://wa.me/13602074793"). */
+export function whatsappHref(phone: string | null | undefined): string {
+  return `https://wa.me/${(phone ?? "").replace(/\D/g, "")}`;
+}
+
 /** tel: link for a display phone number ("+234 800 000 0000" → "tel:+2348000000000"). */
 export function telHref(phone: string | null | undefined): string {
   return `tel:${(phone ?? "").replace(/[^\d+]/g, "")}`;
