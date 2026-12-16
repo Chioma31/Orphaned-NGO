@@ -76,7 +76,11 @@ export function createPaystackGateway(secretKey: string): PaymentGateway {
         ...(plan ? { plan } : {}),
         metadata: { reference, description, cancel_action: cancelUrl },
       });
-      return { providerRef: reference, redirectUrl: String(tx.authorization_url) };
+      return {
+        providerRef: reference,
+        redirectUrl: String(tx.authorization_url),
+        accessCode: str(tx.access_code) ?? undefined,
+      };
     },
 
     async verify(reference) {

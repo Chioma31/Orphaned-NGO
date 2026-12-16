@@ -126,13 +126,38 @@ export function DonateForm({
 
   async function onSubmit(values: DonationInput) {
     setServerError(null);
-    const result = await postJson<{ redirectUrl: string; reference: string }>("/api/donations/initialize", values);
+    const result = await postJson<{ redirectUrl: string; reference: string; accessCode?: string | null }>(
+      "/api/donations/initialize",
+      values,
+    );
     if (!result.ok) {
       setServerError(result.error ?? t.genericError);
       return;
     }
     setRedirecting(true);
-    window.location.assign(result.redirectUrl);
+    const { redirectUrl, reference, accessCode } = result;
+    const goToCheckout = () => window.location.assign(redirectUrl);
+    if (!accessCode) return goToCheckout();
+
+    // Paystack pop-up on this page. The server already created the payment, so
+    // amount and currency come from there, not the browser. If the pop-up
+    // cannot load (blocked script, old browser), fall back to Paystack's page.
+    try {
+      const { default: PaystackPop } = await import("@paystack/inline-js");
+      new PaystackPop().resumeTransaction(accessCode, {
+        // The server still verifies the payment before showing the thank-you page.
+        // A full page load on purpose: the verify API route answers with a redirect.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        onSuccess: () => window.location.assign(`/api/donations/verify?reference=${encodeURIComponent(reference)}`),
+        onCancel: () => {
+          setRedirecting(false);
+          setServerError(t.cancelled);
+        },
+        onError: goToCheckout,
+      });
+    } catch {
+      goToCheckout();
+    }
   }
 
   const minor = Number.isFinite(amount) && amount > 0 ? toMinor(amount) : 0;

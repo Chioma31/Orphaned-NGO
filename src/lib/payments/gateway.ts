@@ -28,6 +28,8 @@ export interface InitializedTransaction {
   providerRef: string;
   /** The hosted checkout page to send the donor to. */
   redirectUrl: string;
+  /** Paystack: opens the same checkout in a pop-up on our page. */
+  accessCode?: string;
 }
 
 export type TransactionStatus = "success" | "failed" | "abandoned" | "pending";

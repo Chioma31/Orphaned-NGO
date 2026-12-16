@@ -154,7 +154,7 @@ export async function startDonation(input: DonationInput) {
       cancelUrl: `${env.NEXT_PUBLIC_SITE_URL}/donate/failed?ref=${reference}`,
     });
     await updateDonation(donation.id, { payment: { ...donation.payment, providerRef: transaction.providerRef } });
-    return { reference, redirectUrl: transaction.redirectUrl };
+    return { reference, redirectUrl: transaction.redirectUrl, accessCode: transaction.accessCode ?? null };
   } catch (error) {
     // The donor never reached the payment page: close the record now rather than leave it pending.
     await updateDonation(donation.id, { status: "failed" });

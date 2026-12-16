@@ -73,6 +73,7 @@ export const en = {
     trust: "Payments are encrypted and processed by Paystack. We never see or store your card details.",
     unavailable: "Online donations are not available yet. Please contact us to give another way.",
     genericError: "We could not start the payment. Please try again.",
+    cancelled: "Payment cancelled. You can try again whenever you are ready.",
     pageEyebrow: "Support Our Work",
     pageSubtitle: "Your gift gives orphans, displaced families and abuse survivors safety, care and a future.",
     thankYou: {
