@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
   },
   partialPrefetching: true,
   images: {
+    // Serve image files as they are instead of through Vercel's image optimizer:
+    // the free plan's optimization allowance ran out (402 Payment Required) and
+    // every image broke. Payload already stores resized copies (768px, 1920px),
+    // and the site uses those. Remove this line on a paid plan to resize again.
+    unoptimized: true,
     // Images uploaded through the Payload media collection.
     // Plus the fixed photos in public/images (donate form, fundraisers header).
     localPatterns: [{ pathname: "/api/media/file/**" }, { pathname: "/images/**" }],
