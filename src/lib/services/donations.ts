@@ -3,7 +3,6 @@ import { IN_KIND_CATEGORIES } from "@/content/options";
 import { ulid } from "ulid";
 import { env } from "@/env";
 import type { Donation } from "@/payload-types";
-import { getSettings } from "../data";
 import { site } from "@/content/site";
 import { getGateway } from "../payments";
 import type { GatewayName, VerifiedTransaction, WebhookAction, WebhookEvent } from "../payments/gateway";
@@ -72,11 +71,7 @@ function paymentDetails(donation: Donation, tx: VerifiedTransaction): Donation["
 export async function startDonation(input: DonationInput) {
   const gateway = requireGateway(input.method);
   const payload = await getPayload();
-  const settings = await getSettings();
 
-  if (input.currency === "USD" && !settings.donations?.usdEnabled) {
-    throw new DonationError("Donations in USD are not available.");
-  }
   if (!gateway.currencies.includes(input.currency)) {
     throw new DonationError(`This payment method does not accept ${input.currency}.`);
   }

@@ -7,8 +7,9 @@ import { expect, test } from "@playwright/test";
  * Stripe Checkout is Stripe's own page; its selectors may change.
  * Test card: 4242 4242 4242 4242, any future expiry, any CVC.
  */
+// Stripe is switched off (Paystack takes payments), so this Stripe flow is skipped.
 const key = process.env.STRIPE_SECRET_KEY ?? "";
-test.skip(!/^sk_test_(?!e2e_placeholder)/.test(key), "Set a real STRIPE_SECRET_KEY (sk_test_…) to run");
+test.skip(true || !/^sk_test_(?!e2e_placeholder)/.test(key), "Stripe is switched off");
 
 test("donor pays with the test card and lands on the thank-you page", async ({ page }) => {
   test.setTimeout(120_000);

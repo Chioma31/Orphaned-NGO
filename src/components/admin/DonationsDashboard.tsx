@@ -26,7 +26,7 @@ export async function DonationsDashboard({ payload, user }: ServerProps) {
       cause: typeof d.cause === "object" && d.cause ? d.cause.title : "Where needed most",
     })),
   );
-  const ngn = (kobo: number) => formatMoney(kobo, "NGN");
+  const usd = (cents: number) => formatMoney(cents, "USD");
 
   return (
     <section className="donations-dashboard">
@@ -34,16 +34,16 @@ export async function DonationsDashboard({ payload, user }: ServerProps) {
       <ul className="donations-dashboard__tiles">
         <li>
           <span>This month</span>
-          <strong>{ngn(stats.thisMonth)}</strong>
+          <strong>{usd(stats.thisMonth)}</strong>
         </li>
         <li>
           <span>This year</span>
-          <strong>{ngn(stats.thisYear)}</strong>
+          <strong>{usd(stats.thisYear)}</strong>
         </li>
         <li>
           <span>All time</span>
-          <strong>{ngn(stats.allTime)}</strong>
-          {stats.usdAllTime > 0 ? <small>+ {formatMoney(stats.usdAllTime, "USD")}</small> : null}
+          <strong>{usd(stats.allTime)}</strong>
+          {stats.ngnAllTime > 0 ? <small>+ {formatMoney(stats.ngnAllTime, "NGN")}</small> : null}
         </li>
         <li>
           <span>Donors</span>
@@ -53,7 +53,7 @@ export async function DonationsDashboard({ payload, user }: ServerProps) {
 
       <div className="donations-dashboard__grid">
         <div className="donations-dashboard__card">
-          <h3>Raised per month (₦)</h3>
+          <h3>Raised per month ($)</h3>
           <DonationsChart data={stats.byMonth} />
         </div>
         <div className="donations-dashboard__card">
@@ -62,7 +62,7 @@ export async function DonationsDashboard({ payload, user }: ServerProps) {
             {stats.topCauses.map((row) => (
               <li key={row.cause}>
                 <span>{row.cause}</span>
-                <strong>{ngn(row.amount)}</strong>
+                <strong>{usd(row.amount)}</strong>
               </li>
             ))}
           </ol>

@@ -37,8 +37,10 @@ const serverSchema = publicSchema.extend({
   PAYLOAD_SECRET: z.string().min(32, "PAYLOAD_SECRET must be at least 32 characters"),
 
   // Payments. Each gateway is offered to donors only once its keys are set.
-  // "test" uses Stripe test keys.
+  // "test" uses Paystack test keys.
   PAYMENTS_MODE: z.enum(["test", "live"]).default("test"),
+  PAYSTACK_SECRET_KEY: optional(z.string().regex(/^sk_(test|live)_/, "PAYSTACK_SECRET_KEY must start with sk_")),
+  // Stripe is switched off (see src/lib/payments/index.ts); these are kept so it can be turned back on.
   STRIPE_SECRET_KEY: optional(z.string().regex(/^(sk|rk)_(test|live)_/, "STRIPE_SECRET_KEY must start with sk_")),
   STRIPE_WEBHOOK_SECRET: optional(z.string().startsWith("whsec_", "STRIPE_WEBHOOK_SECRET must start with whsec_")),
 
@@ -68,8 +70,14 @@ let serverEnv: ServerEnv | undefined;
 
 export function getServerEnv(): ServerEnv {
   serverEnv ??= parse(serverSchema, process.env);
-  if (serverEnv.STRIPE_SECRET_KEY && !serverEnv.STRIPE_SECRET_KEY.slice(3).startsWith(`${serverEnv.PAYMENTS_MODE}_`)) {
-    throw new Error(`STRIPE_SECRET_KEY does not match PAYMENTS_MODE=${serverEnv.PAYMENTS_MODE}`);
+  if (
+    serverEnv.PAYSTACK_SECRET_KEY &&
+    !serverEnv.PAYSTACK_SECRET_KEY.slice(3).startsWith(`${serverEnv.PAYMENTS_MODE}_`)
+  ) {
+    throw new Error(`PAYSTACK_SECRET_KEY does not match PAYMENTS_MODE=${serverEnv.PAYMENTS_MODE}`);
   }
+  // if (serverEnv.STRIPE_SECRET_KEY && !serverEnv.STRIPE_SECRET_KEY.slice(3).startsWith(`${serverEnv.PAYMENTS_MODE}_`)) {
+  //   throw new Error(`STRIPE_SECRET_KEY does not match PAYMENTS_MODE=${serverEnv.PAYMENTS_MODE}`);
+  // }
   return serverEnv;
 }

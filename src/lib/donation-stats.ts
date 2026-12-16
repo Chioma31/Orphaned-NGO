@@ -10,14 +10,14 @@ export interface DonationRow {
 }
 
 export interface DonationStats {
-  /** NGN totals in kobo. */
+  /** USD totals in cents. */
   thisMonth: number;
   thisYear: number;
   allTime: number;
-  /** USD all-time total in cents (shown separately, never mixed with NGN). */
-  usdAllTime: number;
+  /** Older NGN all-time total in kobo (shown separately, never mixed with USD). */
+  ngnAllTime: number;
   donors: number;
-  /** Last 12 months, oldest first: NGN raised per month in naira (for the chart). */
+  /** Last 12 months, oldest first: USD raised per month in dollars (for the chart). */
   byMonth: { month: string; amount: number }[];
   topCauses: { cause: string; amount: number }[];
 }
@@ -30,11 +30,11 @@ export function donationStats(rows: DonationRow[], now = new Date()): DonationSt
   );
   const byMonth = new Map(months.map((m) => [m, 0]));
   const byCause = new Map<string, number>();
-  const stats = { thisMonth: 0, thisYear: 0, allTime: 0, usdAllTime: 0 };
+  const stats = { thisMonth: 0, thisYear: 0, allTime: 0, ngnAllTime: 0 };
 
   for (const row of rows) {
-    if (row.currency !== "NGN") {
-      if (row.currency === "USD") stats.usdAllTime += row.amount;
+    if (row.currency !== "USD") {
+      if (row.currency === "NGN") stats.ngnAllTime += row.amount;
       continue;
     }
     const paid = new Date(row.paidAt);

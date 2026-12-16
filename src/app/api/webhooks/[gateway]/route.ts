@@ -3,7 +3,7 @@ import { getGateway } from "@/lib/payments";
 import { handleWebhook } from "@/lib/services/donations";
 
 /**
- * POST /api/webhooks/stripe
+ * POST /api/webhooks/paystack
  * The gateway checks authenticity against the raw body (read before any JSON
  * parsing). Providers retry on non-2xx responses, and handling is
  * idempotent, so retries are safe.

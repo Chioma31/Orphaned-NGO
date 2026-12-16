@@ -11,18 +11,19 @@ Both routes use the same environment variables. They are all listed in `.env.exa
 
 ## Environment variables
 
-| Variable                                                               | Required       | Notes                                                                                   |
-| ---------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                                                 | yes            | e.g. `https://www.lwb.org`, with no trailing slash                                      |
-| `DATABASE_URL`                                                         | yes            |                                                                                         |
-| `PAYLOAD_SECRET`                                                       | yes            | 32+ random characters (`openssl rand -hex 32`)                                          |
-| `PAYMENTS_MODE`                                                        | yes            | `test` or `live`                                                                        |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`                           | card payments  | `sk_test_…`/`sk_live_…` must match `PAYMENTS_MODE`; `whsec_…` from the webhook endpoint |
-| `CRON_SECRET`                                                          | yes            | 16+ random                                                                              |
-| `EMAIL_FROM`, `EMAIL_FROM_NAME`                                        | yes            | The sender shown on receipts lwb@lwb.org, Love Without Bias.org                         |
-| `RESEND_API_KEY` _or_ `SMTP_*`                                         | yes            | Without one of these, emails are only logged                                            |
-| `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Vercel: yes    | Image uploads (R2). Leave empty on a VPS to store them on disk                          |
-| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`                              | first run only | Creates the first Super Admin                                                           |
+| Variable                                                               | Required       | Notes                                                                                      |
+| ---------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL`                                                 | yes            | e.g. `https://www.lwb.org`, with no trailing slash                                         |
+| `DATABASE_URL`                                                         | yes            |                                                                                            |
+| `PAYLOAD_SECRET`                                                       | yes            | 32+ random characters (`openssl rand -hex 32`)                                             |
+| `PAYMENTS_MODE`                                                        | yes            | `test` or `live`                                                                           |
+| `PAYSTACK_SECRET_KEY`                                                  | payments       | `sk_test_…`/`sk_live_…` must match `PAYMENTS_MODE`; also signs the webhooks                |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`                           | (switched off) | Stripe is commented out in `src/lib/payments/index.ts`; ignored until it is turned back on |
+| `CRON_SECRET`                                                          | yes            | 16+ random                                                                                 |
+| `EMAIL_FROM`, `EMAIL_FROM_NAME`                                        | yes            | The sender shown on receipts lwb@lwb.org, Love Without Bias.org                            |
+| `RESEND_API_KEY` _or_ `SMTP_*`                                         | yes            | Without one of these, emails are only logged                                               |
+| `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Vercel: yes    | Image uploads (R2). Leave empty on a VPS to store them on disk                             |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`                              | first run only | Creates the first Super Admin                                                              |
 
 ## Database migrations
 
@@ -125,11 +126,15 @@ git pull && pnpm install --frozen-lockfile && pnpm migrate && pnpm build && pm2 
 
 ---
 
-## Stripe
+## Paystack
 
-The donate form takes payments only once the Stripe keys are set.
+The donate form takes payments only once `PAYSTACK_SECRET_KEY` is set.
 
-**Stripe**
+1. Paystack dashboard → _Settings → API Keys & Webhooks_: copy the secret key into `PAYSTACK_SECRET_KEY`, and set the **Webhook URL** to `https://<your-domain>/api/webhooks/paystack`. (The callback URL can stay empty: each payment sends its own.)
+2. Donations are in **dollars only** (any international card). USD must be enabled on your Paystack account: ask Paystack support. Until it is, every payment is refused.
+3. Going live: activate your business, then set `PAYMENTS_MODE=live` and the live `PAYSTACK_SECRET_KEY=sk_live_…`, and set the webhook URL again under the live keys.
+
+**Stripe (switched off)**: to turn it back on, uncomment it in `src/lib/payments/index.ts` and `src/env.ts`, then:
 
 1. Stripe dashboard → _Developers → Webhooks_ → add an endpoint: `https://<your-domain>/api/webhooks/stripe`, with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` and `invoice.paid`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
 2. Going live: activate your account, then set `PAYMENTS_MODE=live`, the live `STRIPE_SECRET_KEY=sk_live_…` and the live endpoint's `whsec_…`. Stripe has charity discounts: contact their support with your charity registration.
@@ -153,7 +158,7 @@ After switching to live keys, redeploy (the TEST MODE banner disappears) and mak
 
 - [ ] Real content and photos are in place. `TODO-CONTENT.md` is empty.
 - [ ] The admin password has been changed, and staff accounts have the right roles.
-- [ ] Stripe is on live keys, the webhook URL is set, and a test donation got its receipt.
+- [ ] Paystack is on live keys, the webhook URL is set, and a test donation got its receipt.
 - [ ] Email sends from your domain: the SPF/DKIM records for Resend or SMTP are verified.
 - [ ] `NEXT_PUBLIC_SITE_URL` is the real domain. `/sitemap.xml` and `/robots.txt` load.
 - [ ] Analytics is switched on in _Site settings_, if you want it.

@@ -12,7 +12,7 @@ import { en } from "@/content/en";
 import { IN_KIND_CATEGORIES, type InKindCategory } from "@/content/options";
 import { postJson } from "@/lib/fetch";
 import type { GatewayName } from "@/lib/payments/gateway";
-import { feeToCover, formatMoney, toMinor, type Currency } from "@/lib/payments/money";
+import { feeToCover, formatMoney, toMinor } from "@/lib/payments/money";
 import { cn } from "@/lib/utils";
 import { donationSchema, minimumAmount, type DonationInput } from "@/lib/validation/donation";
 import { useQueryPrefill } from "@/components/forms/useQueryPrefill";
@@ -96,14 +96,14 @@ export function DonateForm({
       fundraiserId: prefill.fundraiser?.id ?? null,
       causeId: prefill.causeId ?? null,
       // Most donors give in dollars, so USD is the default whenever it is enabled.
-      currency: prefill.currency ?? (config.usdEnabled ? "USD" : "NGN"),
+      currency: "USD", // donations are in dollars only
       amount: prefill.amount,
       name: "",
       email: "",
       phone: "",
       anonymous: false,
       coverFee: false,
-      method: config.methods[0]?.name ?? "stripe",
+      method: config.methods[0]?.name ?? "paystack",
     },
   });
   useQueryPrefill("cause", (value) => {
@@ -267,18 +267,6 @@ export function DonateForm({
             </Field>
           )}
 
-          {config.usdEnabled ? (
-            <Segmented<Currency>
-              label={t.currency}
-              value={currency}
-              options={[
-                ["USD", "$ USD"],
-                ["NGN", "₦ NGN"],
-              ]}
-              onChange={(value) => setValue("currency", value)}
-            />
-          ) : null}
-
           <AmountPicker
             currency={currency}
             presets={currency === "NGN" ? config.presets : config.usdPresets}
@@ -288,6 +276,7 @@ export function DonateForm({
             onPick={(value) => setValue("amount", value, { shouldValidate: Number.isFinite(value) })}
             inputProps={register("amount", { valueAsNumber: true })}
           />
+          <p className="-mt-2 text-xs text-muted">{t.intlNote}</p>
 
           <Field id="donate-name" label={t.name} error={errors.name?.message} required>
             <input

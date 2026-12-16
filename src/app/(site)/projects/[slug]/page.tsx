@@ -26,13 +26,13 @@ function GoalProgress({ raised, goal }: { raised: number; goal: number }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        aria-label={en.donate.raised(formatMoney(raised, "NGN"), formatMoney(goal, "NGN"))}
+        aria-label={en.donate.raised(formatMoney(raised, "USD"), formatMoney(goal, "USD"))}
         className="h-3 overflow-hidden rounded-full bg-white"
       >
         <div className="h-full rounded-full bg-primary-dark" style={{ width: `${percent}%` }} />
       </div>
       <p className="mt-2 text-sm font-semibold text-slate">
-        {en.donate.raised(formatMoney(raised, "NGN"), formatMoney(goal, "NGN"))}
+        {en.donate.raised(formatMoney(raised, "USD"), formatMoney(goal, "USD"))}
       </p>
     </div>
   );

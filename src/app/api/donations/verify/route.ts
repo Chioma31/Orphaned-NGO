@@ -3,7 +3,7 @@ import { confirmDonation } from "@/lib/services/donations";
 
 /**
  * GET /api/donations/verify?reference=…
- * Where Stripe sends the donor after paying. The server
+ * Where Paystack sends the donor after paying. The server
  * verifies with the gateway, then redirects to the
  * thank-you or failed page.
  */

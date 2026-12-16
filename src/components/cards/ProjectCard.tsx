@@ -45,7 +45,7 @@ export function ProjectCard({
         </p>
         {project.acceptsDonations ? (
           <div className="relative z-10 mt-4 space-y-3">
-            {project.goalAmount ? <GoalBar raised={raised} goal={toMinor(project.goalAmount)} currency="NGN" /> : null}
+            {project.goalAmount ? <GoalBar raised={raised} goal={toMinor(project.goalAmount)} currency="USD" /> : null}
             <DonateButton label={en.donate.button} prefill={{ causeId: project.id }} size="sm" fullWidth />
           </div>
         ) : null}

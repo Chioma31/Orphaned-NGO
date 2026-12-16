@@ -198,7 +198,7 @@ export async function getRaisedByProject(projectIds: number[]): Promise<Record<n
   const payload = await getPayload();
   const { docs } = await payload.find({
     collection: "donations",
-    where: { cause: { in: projectIds }, status: { equals: "successful" }, currency: { equals: "NGN" } },
+    where: { cause: { in: projectIds }, status: { equals: "successful" }, currency: { equals: "USD" } },
     select: { amount: true, cause: true },
     pagination: false,
     depth: 0,

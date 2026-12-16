@@ -1,7 +1,10 @@
 import "server-only";
 import { getServerEnv } from "@/env";
 import type { GatewayName, PaymentGateway } from "./gateway";
-import { createStripeGateway } from "./stripe";
+import { createPaystackGateway } from "./paystack";
+// Stripe is switched off: Paystack takes all payments. To bring it back, uncomment
+// this import and the block in configured() below.
+// import { createStripeGateway } from "./stripe";
 
 let gateways: Partial<Record<GatewayName, PaymentGateway>> | undefined;
 
@@ -10,9 +13,12 @@ function configured(): Partial<Record<GatewayName, PaymentGateway>> {
   if (gateways) return gateways;
   const env = getServerEnv();
   gateways = {};
-  if (env.STRIPE_SECRET_KEY) {
-    gateways.stripe = createStripeGateway(env.STRIPE_SECRET_KEY, env.STRIPE_WEBHOOK_SECRET);
+  if (env.PAYSTACK_SECRET_KEY) {
+    gateways.paystack = createPaystackGateway(env.PAYSTACK_SECRET_KEY);
   }
+  // if (env.STRIPE_SECRET_KEY) {
+  //   gateways.stripe = createStripeGateway(env.STRIPE_SECRET_KEY, env.STRIPE_WEBHOOK_SECRET);
+  // }
   return gateways;
 }
 

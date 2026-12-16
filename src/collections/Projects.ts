@@ -71,7 +71,7 @@ export const Projects: CollectionConfig = {
     },
     {
       name: "goalAmount",
-      label: "Fundraising goal (₦)",
+      label: "Fundraising goal ($)",
       type: "number",
       min: 0,
       admin: {

@@ -119,6 +119,8 @@ export const Settings: GlobalConfig = {
                   name: "presetAmounts",
                   label: "Preset amounts (₦)",
                   type: "array",
+                  // Donations are in dollars only; the form uses USD_PRESETS (content/options.ts).
+                  admin: { hidden: true },
                   minRows: 1,
                   maxRows: 6,
                   fields: [{ name: "amount", type: "number", required: true, min: 1 }],
@@ -136,6 +138,7 @@ export const Settings: GlobalConfig = {
                   name: "minAmount",
                   label: "Minimum amount (₦)",
                   type: "number",
+                  admin: { hidden: true },
                   required: true,
                   defaultValue: 100,
                   min: 1,
@@ -144,6 +147,8 @@ export const Settings: GlobalConfig = {
                   name: "usdEnabled",
                   label: "Accept USD donations (default currency when on)",
                   type: "checkbox",
+                  // Always on now: donations are in dollars only.
+                  admin: { hidden: true },
                   defaultValue: true,
                 },
               ],

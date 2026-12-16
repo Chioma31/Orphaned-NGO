@@ -33,22 +33,24 @@ export function formatMoney(minor: number, currency: Currency): string {
 
 /*
  * Standard pricing, used to gross up "cover the fee" donations:
- * Stripe 2.9% + 30¢ (US account; NGN cards are international: ~4.4% + ₦100),
- * Charity rates are lower once approved, so this
- * slightly over-covers. Update if your rates change.
+ * Paystack (USD only): 3.9%. Stripe (switched off): 2.9% + 30¢. Update if your rates change.
  */
-const PRICING: Record<GatewayName, Partial<Record<Currency, { rate: number; flat: number }>>> = {
+type Pricing = { rate: number; flat: number; cap?: number; waiveFlatBelow?: number };
+const PRICING: Record<GatewayName, Partial<Record<Currency, Pricing>>> = {
+  paystack: { USD: { rate: 0.039, flat: 0 } },
   stripe: { USD: { rate: 0.029, flat: 30 }, NGN: { rate: 0.044, flat: 10_000 } },
 };
 
-function pricing(gateway: GatewayName, currency: Currency) {
+function pricing(gateway: GatewayName, currency: Currency): Pricing {
   return PRICING[gateway][currency] ?? { rate: 0, flat: 0 };
 }
 
 /** The fee the gateway charges on a payment of `total`. */
 export function gatewayFee(total: number, currency: Currency, gateway: GatewayName): number {
   const p = pricing(gateway, currency);
-  return Math.ceil(total * p.rate) + p.flat;
+  const flat = p.waiveFlatBelow !== undefined && total < p.waiveFlatBelow ? 0 : p.flat;
+  const fee = Math.ceil(total * p.rate) + flat;
+  return p.cap !== undefined ? Math.min(fee, p.cap) : fee;
 }
 
 /**
@@ -58,7 +60,12 @@ export function gatewayFee(total: number, currency: Currency, gateway: GatewayNa
 export function feeToCover(amount: number, currency: Currency, gateway: GatewayName): number {
   const p = pricing(gateway, currency);
   let total = Math.ceil((amount + p.flat) / (1 - p.rate));
-  // Rounding can leave the result a cent short; nudge up until it covers the fee.
-  while (total - gatewayFee(total, currency, gateway) < amount) total += 1;
+  if (p.cap !== undefined) total = Math.min(total, amount + p.cap);
+  const withoutFlat = Math.ceil(amount / (1 - p.rate));
+  if (p.waiveFlatBelow !== undefined && withoutFlat < p.waiveFlatBelow) total = Math.min(total, withoutFlat);
+  // Rounding can leave the result a cent off; nudge until it is the smallest total that covers the fee.
+  const covers = (t: number) => t - gatewayFee(t, currency, gateway) >= amount;
+  while (!covers(total)) total += 1;
+  while (total > amount && covers(total - 1)) total -= 1;
   return total - amount;
 }

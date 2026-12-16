@@ -39,7 +39,7 @@ export const projects: SeedProject[] = [
     undefined,
     "A safe, loving home for orphaned children with meals, schooling and care.",
     ["48 children in full-time care", "Every child enrolled in school", "Weekly counselling for every child"],
-    { featured: true, goal: 3000000, photos: 3 },
+    { featured: true, goal: 3000, photos: 3 },
   ),
   p(
     "Survivor Shelter and Healing",
@@ -49,7 +49,7 @@ export const projects: SeedProject[] = [
     undefined,
     "Emergency shelter, medical care and counselling for survivors of abuse.",
     ["320 survivors sheltered", "Legal support for 140 cases", "24/7 helpline"],
-    { featured: true, goal: 5000000, photos: 3 },
+    { featured: true, goal: 5000, photos: 3 },
   ),
   p(
     "Displaced Families Relief",
@@ -59,7 +59,7 @@ export const projects: SeedProject[] = [
     undefined,
     "Food, shelter kits and trauma support for families forced from their homes.",
     ["2,100 families reached", "Temporary classrooms for 800 children", "Clean water for 3 camps"],
-    { featured: true, goal: 4000000, photos: 3 },
+    { featured: true, goal: 4000, photos: 3 },
   ),
   p(
     "Back to School for Orphans",
@@ -69,7 +69,7 @@ export const projects: SeedProject[] = [
     undefined,
     "Fees, uniforms and mentoring so orphaned children stay in school.",
     ["650 orphans in school", "Monthly mentoring", "94% still attending after a year"],
-    { goal: 2500000, photos: 2 },
+    { goal: 2500, photos: 2 },
   ),
   p(
     "Trauma Counselling Network",
@@ -79,7 +79,7 @@ export const projects: SeedProject[] = [
     undefined,
     "Trained counsellors helping abused and displaced children heal.",
     ["40 counsellors trained", "1,200 sessions a year", "Referral links with 5 clinics"],
-    { goal: 2000000, photos: 1 },
+    { goal: 2000, photos: 1 },
   ),
   p(
     "Foster Family Programme",

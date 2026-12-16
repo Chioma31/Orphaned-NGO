@@ -1,12 +1,12 @@
 import type { Currency } from "./money";
 
 /*
- * What the donation services need from a payment provider. Stripe (cards,
- * one-time and monthly) implements it; the donor is
+ * What the donation services need from a payment provider. Paystack (cards,
+ * bank, transfer; one-time and monthly) implements it, as does Stripe (switched off); the donor is
  * redirected to the provider's hosted checkout and back again.
  */
 
-export const GATEWAYS = ["stripe"] as const;
+export const GATEWAYS = ["paystack", "stripe"] as const;
 export type GatewayName = (typeof GATEWAYS)[number];
 
 export interface InitializeInput {
@@ -24,7 +24,7 @@ export interface InitializeInput {
 }
 
 export interface InitializedTransaction {
-  /** The provider's id for this checkout (Stripe session). */
+  /** The provider's id for this checkout (Paystack: our reference; Stripe: session id). */
   providerRef: string;
   /** The hosted checkout page to send the donor to. */
   redirectUrl: string;
