@@ -26,8 +26,8 @@ test.describe("donate modal", () => {
     await expect(dialog.getByPlaceholder("Enter amount")).toHaveValue("25");
 
     await dialog.getByLabel("Cover the transaction fee").check();
-    // $25 grossed up for Paystack's 3.9% USD fee.
-    await expect(dialog.getByText("Adds $1.02, so you pay $26.02.")).toBeVisible();
+    // $25 grossed up for Paystack's 3.9% + 10¢ fee.
+    await expect(dialog.getByText("Adds $1.12, so you pay $26.12.")).toBeVisible();
 
     await dialog.getByRole("button", { name: /proceed to payment/i }).click();
     await expect(dialog.getByText("Please enter your full name.")).toBeVisible();

@@ -144,6 +144,17 @@ export const Settings: GlobalConfig = {
                   min: 1,
                 },
                 {
+                  name: "usdToNgnRate",
+                  label: "Exchange rate (₦ per $1)",
+                  type: "number",
+                  defaultValue: 1500,
+                  min: 1,
+                  admin: {
+                    description:
+                      "Donations are shown in dollars but charged in naira at this rate. Update it when the rate moves.",
+                  },
+                },
+                {
                   name: "usdEnabled",
                   label: "Accept USD donations (default currency when on)",
                   type: "checkbox",

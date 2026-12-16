@@ -276,7 +276,6 @@ export function DonateForm({
             onPick={(value) => setValue("amount", value, { shouldValidate: Number.isFinite(value) })}
             inputProps={register("amount", { valueAsNumber: true })}
           />
-          <p className="-mt-2 text-xs text-muted">{t.intlNote}</p>
 
           <Field id="donate-name" label={t.name} error={errors.name?.message} required>
             <input

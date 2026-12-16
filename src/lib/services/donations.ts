@@ -6,7 +6,8 @@ import type { Donation } from "@/payload-types";
 import { site } from "@/content/site";
 import { getGateway } from "../payments";
 import type { GatewayName, VerifiedTransaction, WebhookAction, WebhookEvent } from "../payments/gateway";
-import { feeToCover, toMinor, type Currency } from "../payments/money";
+import { DEFAULT_USD_NGN_RATE, feeToCover, toMinor, usdToNgnMinor, type Currency } from "../payments/money";
+import { getSettings } from "../data";
 import { verificationOutcome } from "../payments/verification";
 import { getPayload } from "../payload";
 import type { DonationInput } from "../validation/donation";
@@ -46,6 +47,14 @@ async function findByReference(reference: string): Promise<Donation | null> {
 async function updateDonation(id: number, data: Partial<Donation>): Promise<Donation> {
   const payload = await getPayload();
   return payload.update({ collection: "donations", id, data, depth: 1, overrideAccess: true });
+}
+
+/** What the gateway should have charged: the converted naira amount, or the donation itself. */
+function expectedCharge(donation: Donation) {
+  return {
+    total: donation.payment?.chargedAmount ?? donation.amount + (donation.fee ?? 0),
+    currency: donation.payment?.chargedCurrency ?? donation.currency,
+  };
 }
 
 /** The payment fields we keep from a verified transaction (never full card data). */
@@ -96,6 +105,16 @@ export async function startDonation(input: DonationInput) {
   const fee = input.coverFee ? feeToCover(amount, input.currency, gateway.name) : 0;
   const reference = `DON-${ulid()}`;
 
+  // Paystack: the donor picks dollars, the charge is in naira at the admin's rate.
+  let charge = { amount: amount + fee, currency: input.currency, rate: null as number | null };
+  if (gateway.chargeCurrency && gateway.chargeCurrency !== input.currency) {
+    if (input.currency !== "USD" || gateway.chargeCurrency !== "NGN") {
+      throw new DonationError(`This payment method does not accept ${input.currency}.`);
+    }
+    const rate = (await getSettings()).donations?.usdToNgnRate || DEFAULT_USD_NGN_RATE;
+    charge = { amount: usdToNgnMinor(amount + fee, rate), currency: "NGN", rate };
+  }
+
   const donation = await payload.create({
     collection: "donations",
     data: {
@@ -113,7 +132,12 @@ export async function startDonation(input: DonationInput) {
       kind: input.kind,
       inKindCategory: input.kind === "in_kind" ? input.inKindCategory : null,
       fundraiser: fundraiser?.id,
-      payment: { gateway: gateway.name },
+      payment: {
+        gateway: gateway.name,
+        chargedAmount: charge.amount,
+        chargedCurrency: charge.currency,
+        exchangeRate: charge.rate,
+      },
     },
     overrideAccess: true,
   });
@@ -122,14 +146,14 @@ export async function startDonation(input: DonationInput) {
     const transaction = await gateway.initialize({
       reference,
       email: input.email,
-      amount: amount + fee,
-      currency: input.currency,
+      amount: charge.amount,
+      currency: charge.currency,
       monthly: input.type === "monthly",
       description: `${input.type === "monthly" ? "Monthly donation" : "Donation"} to ${site.name}: ${fundraiser?.title ?? cause?.title ?? "Where needed most"}${input.kind === "in_kind" && input.inKindCategory ? ` (in kind: ${IN_KIND_CATEGORIES[input.inKindCategory]})` : ""}`,
       returnUrl: `${env.NEXT_PUBLIC_SITE_URL}/api/donations/verify?reference=${reference}`,
       cancelUrl: `${env.NEXT_PUBLIC_SITE_URL}/donate/failed?ref=${reference}`,
     });
-    await updateDonation(donation.id, { payment: { gateway: gateway.name, providerRef: transaction.providerRef } });
+    await updateDonation(donation.id, { payment: { ...donation.payment, providerRef: transaction.providerRef } });
     return { reference, redirectUrl: transaction.redirectUrl };
   } catch (error) {
     // The donor never reached the payment page: close the record now rather than leave it pending.
@@ -150,15 +174,13 @@ export async function confirmDonation(reference: string): Promise<Donation | nul
   if (!donation || donation.status === "successful" || !donation.payment?.providerRef) return donation;
 
   const tx = await requireGateway(donation.payment.gateway).verify(donation.payment.providerRef);
-  const outcome = verificationOutcome(
-    { total: donation.amount + (donation.fee ?? 0), currency: donation.currency },
-    tx,
-  );
+  const expected = expectedCharge(donation);
+  const outcome = verificationOutcome(expected, tx);
   if (outcome === "pending") return donation;
 
   if (outcome === "mismatch") {
     (await getPayload()).logger.error(
-      `Donation ${reference}: gateway reported ${tx.amount} ${tx.currency}, expected ${donation.amount + (donation.fee ?? 0)} ${donation.currency}`,
+      `Donation ${reference}: gateway reported ${tx.amount} ${tx.currency}, expected ${expected.total} ${expected.currency}`,
     );
   }
   const updated = await updateDonation(donation.id, {
@@ -185,8 +207,7 @@ async function recordRenewal(gateway: GatewayName, action: Extract<WebhookAction
   });
   const original = docs[0];
   if (!original) return;
-  const total = original.amount + (original.fee ?? 0);
-  if (verificationOutcome({ total, currency: original.currency }, action.tx) !== "successful") return;
+  if (verificationOutcome(expectedCharge(original), action.tx) !== "successful") return;
 
   const renewal = await payload.create({
     collection: "donations",

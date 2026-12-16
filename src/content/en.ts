@@ -56,7 +56,6 @@ export const en = {
     amount: "Amount",
     amountPlaceholder: "Enter amount",
     other: "Other",
-    intlNote: "Paying from outside the US? Your card is charged in your own currency at your bank's exchange rate.",
     supporting: "You are giving to",
     bannerAlt: "A young child sitting alone with cooking pots",
     bannerText: "Tonight, a child like this is waiting for a meal, a coat and someone who cares.",

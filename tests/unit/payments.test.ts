@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { toCsv } from "@/lib/csv";
 import { donationStats } from "@/lib/donation-stats";
-import { feeToCover, formatMoney, gatewayFee, toMajor, toMinor } from "@/lib/payments/money";
+import { feeToCover, formatMoney, gatewayFee, toMajor, toMinor, usdToNgnMinor } from "@/lib/payments/money";
 import { isValidPaystackSignature } from "@/lib/payments/paystack";
 import { isValidStripeSignature } from "@/lib/payments/stripe";
 import { verificationOutcome } from "@/lib/payments/verification";
@@ -23,8 +23,13 @@ describe("money", () => {
     expect(formatMoney(13_960, "NGN")).toBe("₦139.60");
   });
 
-  it("applies Paystack pricing (USD 3.9%)", () => {
-    expect(gatewayFee(10_000, "USD", "paystack")).toBe(390); // $100 → $3.90
+  it("applies Paystack pricing (3.9% + about 10¢)", () => {
+    expect(gatewayFee(10_000, "USD", "paystack")).toBe(400); // $100 → $3.90 + 10¢
+  });
+
+  it("converts dollars to naira at the admin's rate, in whole naira", () => {
+    expect(usdToNgnMinor(5_000, 1_500)).toBe(7_500_000); // $50 → ₦75,000
+    expect(usdToNgnMinor(2_612, 1_537.5)).toBe(4_016_000); // $26.12 → ₦40,159.5 → ₦40,160
   });
 
   it("applies Stripe pricing", () => {

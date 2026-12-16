@@ -63,7 +63,10 @@ export interface WebhookEvent {
 export interface PaymentGateway {
   readonly name: GatewayName;
   readonly supportsMonthly: boolean;
+  /** What donors may choose on the form. */
   readonly currencies: readonly Currency[];
+  /** When set, the gateway charges in this currency instead, converted at the admin's exchange rate. */
+  readonly chargeCurrency?: Currency;
   initialize(input: InitializeInput): Promise<InitializedTransaction>;
   /** Fetch the real status of a checkout. */
   verify(providerRef: string): Promise<VerifiedTransaction>;

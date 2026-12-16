@@ -652,7 +652,7 @@ export interface Donation {
   payment?: {
     gateway?: string | null;
     /**
-     * Stripe checkout session id.
+     * Paystack transaction reference (or Stripe session id).
      */
     providerRef?: string | null;
     channel?: string | null;
@@ -669,6 +669,12 @@ export interface Donation {
       | number
       | boolean
       | null;
+    /**
+     * What the gateway charged, in kobo/cents (dollar gifts are charged in naira).
+     */
+    chargedAmount?: number | null;
+    chargedCurrency?: string | null;
+    exchangeRate?: number | null;
   };
   receiptSentAt?: string | null;
   updatedAt: string;
@@ -1219,6 +1225,9 @@ export interface DonationsSelect<T extends boolean = true> {
         cardLast4?: T;
         subscriptionCode?: T;
         gatewayResponse?: T;
+        chargedAmount?: T;
+        chargedCurrency?: T;
+        exchangeRate?: T;
       };
   receiptSentAt?: T;
   updatedAt?: T;
@@ -1389,6 +1398,10 @@ export interface Setting {
         }[]
       | null;
     minAmount: number;
+    /**
+     * Donations are shown in dollars but charged in naira at this rate. Update it when the rate moves.
+     */
+    usdToNgnRate?: number | null;
     usdEnabled?: boolean | null;
   };
   analytics?: {
@@ -1523,6 +1536,7 @@ export interface SettingsSelect<T extends boolean = true> {
               id?: T;
             };
         minAmount?: T;
+        usdToNgnRate?: T;
         usdEnabled?: T;
       };
   analytics?:

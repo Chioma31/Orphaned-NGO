@@ -157,6 +157,18 @@ export const Donations: CollectionConfig = {
         { name: "cardLast4", label: "Card last 4", type: "text", maxLength: 4 },
         { name: "subscriptionCode", type: "text", index: true },
         { name: "gatewayResponse", type: "json" },
+        {
+          type: "row",
+          fields: [
+            {
+              name: "chargedAmount",
+              type: "number",
+              admin: { description: "What the gateway charged, in kobo/cents (dollar gifts are charged in naira)." },
+            },
+            { name: "chargedCurrency", type: "text" },
+            { name: "exchangeRate", label: "Rate (₦ per $1)", type: "number" },
+          ],
+        },
       ],
     },
     {

@@ -12,6 +12,12 @@ export type Currency = (typeof CURRENCIES)[number];
 export const toMinor = (major: number): number => Math.round(major * 100);
 export const toMajor = (minor: number): number => minor / 100;
 
+/** Used until an admin sets the rate in Site settings → Donations. */
+export const DEFAULT_USD_NGN_RATE = 1500;
+
+/** Cents → kobo at `rate` naira per dollar, rounded to whole naira. */
+export const usdToNgnMinor = (cents: number, rate: number): number => Math.round((cents * rate) / 100) * 100;
+
 const formatters = new Map<string, Intl.NumberFormat>();
 
 /** "₦2,500" for whole amounts, "₦139.60" / "$25.50" when there are kobo/cents. */
@@ -33,11 +39,11 @@ export function formatMoney(minor: number, currency: Currency): string {
 
 /*
  * Standard pricing, used to gross up "cover the fee" donations:
- * Paystack (USD only): 3.9%. Stripe (switched off): 2.9% + 30¢. Update if your rates change.
+ * Paystack (dollar donations charged in naira, mostly on foreign cards): 3.9% + ₦100 (about 10¢). Stripe (switched off): 2.9% + 30¢. Update if your rates change.
  */
 type Pricing = { rate: number; flat: number; cap?: number; waiveFlatBelow?: number };
 const PRICING: Record<GatewayName, Partial<Record<Currency, Pricing>>> = {
-  paystack: { USD: { rate: 0.039, flat: 0 } },
+  paystack: { USD: { rate: 0.039, flat: 10 } },
   stripe: { USD: { rate: 0.029, flat: 30 }, NGN: { rate: 0.044, flat: 10_000 } },
 };
 

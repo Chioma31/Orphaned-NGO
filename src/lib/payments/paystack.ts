@@ -54,8 +54,10 @@ export function createPaystackGateway(secretKey: string): PaymentGateway {
   return {
     name: "paystack",
     supportsMonthly: true,
-    // Dollars only: donors pay in USD with any international card.
+    // Donors choose dollars; the account charges naira (USD needs a registered
+    // business on Paystack), converted at the rate set in Site settings.
     currencies: ["USD"],
+    chargeCurrency: "NGN",
 
     async initialize({ reference, email, amount, currency, monthly, description, returnUrl, cancelUrl }) {
       // Monthly: a plan for this donation's amount; Paystack subscribes the donor after the first charge.
