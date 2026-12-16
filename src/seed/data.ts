@@ -443,6 +443,7 @@ export const locations: { name: string; address: string; isHq?: boolean }[] = [
     name: "Brazil",
     address: "8128 Joanir Lemes Paes de Proença Street, Orleans neighborhood\nVilhena, RO, 76985-822\nBrazil",
   },
+  { name: "Ghana", address: "Love Without Bias\nP.O. Box GP 1756, North Ridge\nAccra, Ghana" },
 ];
 
 export const impactStats = [
