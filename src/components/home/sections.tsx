@@ -414,6 +414,8 @@ function OfficeRow({ icon, label, children }: { icon: ReactNode; label: string; 
 
 export async function HeadOffice() {
   const [settings, locations] = await Promise.all([getSettings(), getList("locations")]);
+  // The US office, from Admin → Office locations, shown next to the head office.
+  const usOffice = locations.find((location) => location.name === "United States");
   return (
     <Section>
       <div className="grid items-center gap-10 rounded-[2rem] bg-primary-dark p-8 text-white shadow-2xl shadow-primary-dark/30 sm:p-12 lg:grid-cols-[1fr_auto]">
@@ -424,6 +426,11 @@ export async function HeadOffice() {
             <OfficeRow icon={<MapPin aria-hidden="true" />} label={en.home.office.address}>
               <address className="whitespace-pre-line not-italic">{settings.address}</address>
             </OfficeRow>
+            {usOffice ? (
+              <OfficeRow icon={<MapPin aria-hidden="true" />} label={en.home.office.usAddress}>
+                <address className="whitespace-pre-line not-italic">{usOffice.address}</address>
+              </OfficeRow>
+            ) : null}
             <OfficeRow icon={<Phone aria-hidden="true" />} label={en.home.office.phone}>
               <a href={telHref(settings.phone)} className="text-2xl font-bold hover:underline">
                 {settings.phone}

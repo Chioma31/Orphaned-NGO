@@ -179,7 +179,8 @@ export const en = {
     office: {
       title: "Visit Our Head Office",
       text: "Our doors are open. Visit us, call us or send us a message and our team will be glad to help.",
-      address: "Address",
+      address: "Head Office (Nigeria)",
+      usAddress: "United States Office",
       phone: "Phone",
       allLocations: (n: number) => `View All ${n} Locations`,
     },
