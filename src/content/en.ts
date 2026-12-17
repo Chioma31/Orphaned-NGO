@@ -182,6 +182,7 @@ export const en = {
       address: "Head Office (Nigeria)",
       usAddress: "United States Office",
       phone: "Phone",
+      whatsapp: "WhatsApp",
       allLocations: (n: number) => `View All ${n} Locations`,
     },
     involved: {

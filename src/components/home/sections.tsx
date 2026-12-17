@@ -8,7 +8,7 @@ import {
   HeartPulse,
   House,
   MapPin,
-  Phone,
+  MessageCircle,
   Scale,
   Shield,
   Users,
@@ -39,7 +39,7 @@ import {
   getRaisedByProject,
   getSettings,
 } from "@/lib/data";
-import { telHref } from "@/lib/format";
+import { whatsappHref } from "@/lib/format";
 import { imageSource, type MediaRef } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { SuccessStoriesSlider } from "./SuccessStoriesSlider";
@@ -431,8 +431,13 @@ export async function HeadOffice() {
                 <address className="whitespace-pre-line not-italic">{usOffice.address}</address>
               </OfficeRow>
             ) : null}
-            <OfficeRow icon={<Phone aria-hidden="true" />} label={en.home.office.phone}>
-              <a href={telHref(settings.phone)} className="text-2xl font-bold hover:underline">
+            <OfficeRow icon={<MessageCircle aria-hidden="true" />} label={en.home.office.whatsapp}>
+              <a
+                href={whatsappHref(settings.phone)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-2xl font-bold hover:underline"
+              >
                 {settings.phone}
               </a>
             </OfficeRow>
