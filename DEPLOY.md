@@ -20,7 +20,7 @@ Both routes use the same environment variables. They are all listed in `.env.exa
 | `PAYSTACK_SECRET_KEY`                                                  | payments       | `sk_test_…`/`sk_live_…` must match `PAYMENTS_MODE`; also signs the webhooks                |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`                           | (switched off) | Stripe is commented out in `src/lib/payments/index.ts`; ignored until it is turned back on |
 | `CRON_SECRET`                                                          | yes            | 16+ random                                                                                 |
-| `EMAIL_FROM`, `EMAIL_FROM_NAME`                                        | yes            | The sender shown on receipts lwb@lwb.org, Love Without Bias.org                            |
+| `EMAIL_FROM`, `EMAIL_FROM_NAME`                                        | yes            | The sender shown on receipts, e.g. `support@lwbprojects.org`                               |
 | `RESEND_API_KEY` _or_ `SMTP_*`                                         | yes            | Without one of these, emails are only logged                                               |
 | `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Vercel: yes    | Image uploads (R2). Leave empty on a VPS to store them on disk                             |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`                              | first run only | Creates the first Super Admin                                                              |

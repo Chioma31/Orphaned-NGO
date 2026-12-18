@@ -456,7 +456,7 @@ export const impactStats = [
 ];
 
 export const about = {
-  lead: "Love Without Bias cares for orphaned children, displaced families and survivors of abuse, giving them safety, healing and a future.",
+  lead: "Love Without Bias cares for orphaned children, displaced families and survivors of abuse, giving them safety, healing and a future. We also treat victims suffering from serious ailments.",
   body: [
     "We were founded in 2015 by volunteers who saw children left alone by conflict, poverty and violence.",
     "Today we run children's homes, survivor shelters, relief for displaced families, schooling and trauma counselling across seven states.",

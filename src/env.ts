@@ -45,7 +45,7 @@ const serverSchema = publicSchema.extend({
   STRIPE_WEBHOOK_SECRET: optional(z.string().startsWith("whsec_", "STRIPE_WEBHOOK_SECRET must start with whsec_")),
 
   // Email: Resend if RESEND_API_KEY is set, otherwise SMTP if SMTP_HOST is set, otherwise console only.
-  EMAIL_FROM: z.email().default("no-reply@example.org"),
+  EMAIL_FROM: z.email().default("support@lwbprojects.org"),
   EMAIL_FROM_NAME: z.string().default("Website"),
   RESEND_API_KEY: optional(z.string()),
   SMTP_HOST: optional(z.string()),

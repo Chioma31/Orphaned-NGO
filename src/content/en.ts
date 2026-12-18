@@ -206,7 +206,8 @@ export const en = {
   impact: {
     eyebrow: "Our Journey & Reach",
     title: "Our Impact",
-    subtitle: "How we care for the orphaned, displaced and abused, and the change we work for.",
+    subtitle:
+      "How we care for the orphaned, displaced and abused, and the change we work for. We also treat victims suffering from serious ailments.",
     statsLabel: "Our impact in numbers",
     advocacyFocus: "Advocacy Focus",
     coreObjective: "Core Objective",
@@ -268,7 +269,7 @@ export const en = {
   contact: {
     eyebrow: "Reach Out",
     title: "Contact Us",
-    subtitle: "Get in touch with us",
+    subtitle: "Get in touch with us. We also treat victims suffering from serious ailments.",
     formTitle: "Send Us a Message",
     fields: {
       name: "Full Name",
