@@ -19,6 +19,23 @@ const nextConfig: NextConfig = {
   async headers() {
     return securityHeaders(process.env.NEXT_PUBLIC_SITE_URL ?? "", process.env.NODE_ENV === "development");
   },
+  async redirects() {
+    // The site is served on both the apex and the www host, but Payload pins the admin
+    // session cookie and CSRF allowlist to NEXT_PUBLIC_SITE_URL (https://www.lwbprojects.org).
+    // Requests from the apex host carry an Origin that Payload rejects, so saves return 403
+    // and logout hangs. Send every apex request to the canonical www host.
+    const canonical = process.env.NEXT_PUBLIC_SITE_URL;
+    const apex = canonical?.replace("://www.", "://");
+    if (!canonical || !apex || apex === canonical) return [];
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: apex.replace(/^https?:\/\//, "") }],
+        destination: `${canonical}/:path*`,
+        permanent: true,
+      },
+    ];
+  },
   partialPrefetching: true,
   images: {
     // Serve image files as they are instead of through Vercel's image optimizer:
