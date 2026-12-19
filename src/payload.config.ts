@@ -32,9 +32,14 @@ import { Settings } from "./globals/Settings";
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const env = getServerEnv();
 
+// Browser Origin headers never include a trailing slash. Payload compares the Origin
+// verbatim against serverURL + csrf, so a trailing slash in NEXT_PUBLIC_SITE_URL makes
+// every authenticated POST (saves, logout) fail CSRF. Normalise it away for good.
+const siteURL = env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
+
 export default buildConfig({
-  serverURL: env.NEXT_PUBLIC_SITE_URL,
-  csrf: [env.NEXT_PUBLIC_SITE_URL],
+  serverURL: siteURL,
+  csrf: [siteURL],
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
